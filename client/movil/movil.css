@@ -1,0 +1,938 @@
+/* ==========================================================================
+   SON · Capa móvil v2
+   --------------------------------------------------------------------------
+   Solo actúa con <html class="son-movil"> (pantalla táctil, APK o ?movil=1).
+
+   A) PANTALLAS DE INICIO (html.son-inicio): login, registro, raza, creación
+      y selección de personaje, adaptadas a móvil horizontal.
+      Las medidas están en píxeles del JUEGO (720 de alto). En un teléfono de
+      390 px de alto 1 px del juego ≈ 0,54 px reales, así que:
+        botón táctil 48 px reales ≈ 88 px del juego · texto 16 px ≈ 30 px.
+   B) EN EL JUEGO (html.son-enjuego): el HUD ORIGINAL, igual que en el PC,
+      solo un poco más transparente para ver mejor la escena.
+   ========================================================================== */
+
+html.son-movil,
+html.son-movil body {
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ======================================================================== */
+/* A) PANTALLAS DE INICIO                                                    */
+/* ======================================================================== */
+/* Cada pantalla ocupa TODA la pantalla del teléfono */
+html.son-inicio .center-screen {
+  position: absolute !important;
+  inset: 0 !important;
+  display: flex !important;
+  align-items: stretch !important;
+  justify-content: stretch !important;
+  padding: 0 !important;
+  transform: none !important;
+}
+html.son-inicio .center-screen > .panel {
+  flex: 1 1 auto;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 30px 60px !important;
+  box-sizing: border-box;
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+html.son-inicio .center-screen h1 {
+  font-size: 54px !important;
+  margin: 0 0 4px;
+  line-height: 1.1;
+}
+html.son-inicio .center-screen .sub {
+  font-size: 25px !important;
+  margin: 0 0 18px;
+}
+html.son-inicio .center-screen .k-btn {
+  min-height: 86px;
+  font-size: 29px !important;
+  padding: 0 26px;
+  border-radius: 10px;
+}
+html.son-inicio .center-screen .k-input,
+html.son-inicio .center-screen .k-select {
+  height: 86px;
+  font-size: 29px !important;
+  padding: 0 24px;
+  border-radius: 10px;
+  box-sizing: border-box;
+}
+html.son-inicio .center-screen .meta,
+html.son-inicio .center-screen label,
+html.son-inicio .center-screen a.meta {
+  font-size: 25px !important;
+}
+html.son-inicio .center-screen .error {
+  font-size: 25px !important;
+  min-height: 0;
+}
+html.son-inicio .center-screen input[type="checkbox"] {
+  width: 38px !important;
+  height: 38px !important;
+  margin: 0;
+}
+html.son-inicio .corner-gear {
+  width: 84px !important;
+  height: 84px !important;
+  font-size: 40px !important;
+}
+
+/* ---- Login y registro: marca a la izquierda, campos a la derecha ---- */
+html.son-inicio .center-screen > .panel > form.panel-col {
+  display: grid !important;
+  grid-template-columns: 420px 470px 470px;
+  column-gap: 34px;
+  row-gap: 16px;
+  align-items: center;
+  width: auto !important;
+}
+html.son-inicio .center-screen > .panel > form.panel-col > * {
+  grid-column: 2 / 4;
+  margin: 0 !important;
+}
+html.son-inicio .center-screen > .panel > form.panel-col > h1 {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  align-self: end;
+  font-size: 96px !important;
+  text-align: center;
+}
+html.son-inicio .center-screen > .panel > form.panel-col > .sub {
+  grid-column: 1;
+  grid-row: 3 / 5;
+  align-self: start;
+  text-align: center;
+}
+/* Usuario y contraseña lado a lado; en el registro, los campos de 2 en 2 */
+html.son-inicio .center-screen > .panel > form.panel-col > .k-input,
+html.son-inicio .center-screen > .panel > form.panel-col > .k-select {
+  grid-column: auto;
+  width: 100% !important;
+}
+html.son-inicio .center-screen > .panel > form.panel-col > .row {
+  gap: 18px;
+  display: flex;
+}
+html.son-inicio .center-screen > .panel > form.panel-col > .row > .k-btn { flex: 1; }
+html.son-inicio .center-screen > .panel > form.panel-col > label.row {
+  min-height: 56px;
+  gap: 16px !important;
+  margin: 0 !important;
+}
+html.son-inicio .center-screen > .panel > form.panel-col > label.row .k-select {
+  width: 300px;
+}
+html.son-inicio .center-screen > .panel > form.panel-col > a.meta {
+  justify-self: center;
+  padding: 10px 20px;
+}
+html.son-inicio .center-screen > .panel > form.panel-col > .error:empty { display: none; }
+
+/* ---- Elegir raza: las 4 en una fila, grandes ---- */
+html.son-inicio .race-select-panel { text-align: center; }
+html.son-inicio .race-select-panel > * { width: 1110px; }
+html.son-inicio .race-select-panel .race-grid {
+  grid-template-columns: repeat(4, 1fr) !important;
+  gap: 22px !important;
+  margin: 10px 0 26px;
+}
+html.son-inicio .race-select-panel .race-tile {
+  height: 290px;
+  gap: 14px;
+}
+html.son-inicio .race-select-panel .race-tile-icon {
+  width: 120px !important;
+  height: 120px !important;
+}
+html.son-inicio .race-select-panel .race-tile-icon img,
+html.son-inicio .race-select-panel .race-tile-icon svg {
+  width: 100% !important;
+  height: 100% !important;
+}
+html.son-inicio .race-select-panel .race-tile-label { font-size: 30px !important; }
+html.son-inicio .race-select-panel .race-coming-soon { font-size: 20px !important; }
+html.son-inicio .race-select-panel > .k-btn { width: 100%; }
+
+/* ---- Selección y creación de personaje: controles a la izquierda,
+        modelo 3D grande a la derecha ---- */
+html.son-inicio .center-screen > .char-select-panel {
+  flex-direction: row;
+  gap: 70px;
+}
+html.son-inicio .char-select-left {
+  width: 700px;
+  flex: none;
+  display: grid !important;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 18px;
+  align-content: center;
+}
+html.son-inicio .char-select-left > * {
+  grid-column: 1 / 3;
+  margin: 0 !important;
+}
+/* Borrar y Cerrar sesión, uno al lado del otro */
+html.son-inicio .char-select-left > .k-btn:nth-last-child(2):not(:nth-child(-n + 5)),
+html.son-inicio .char-select-left > .k-btn:last-child:not(:nth-child(-n + 5)) {
+  grid-column: auto;
+}
+html.son-inicio .char-select-left > .error:empty { display: none; }
+html.son-inicio .char-list {
+  max-height: 290px;
+  overflow-y: auto;
+  gap: 12px;
+  display: flex;
+  flex-direction: column;
+}
+html.son-inicio .char-card {
+  min-height: 88px;
+  padding: 0 26px !important;
+  flex: none;
+}
+html.son-inicio .char-card .name { font-size: 31px !important; }
+html.son-inicio .char-card .meta { font-size: 24px !important; }
+/* Modelo 3D: más grande (se amplía la vista previa) */
+html.son-inicio .char-select-right {
+  zoom: 1.55;
+  flex: none;
+}
+html.son-inicio .char-select-right > .meta { font-size: 16px !important; }
+
+/* Creación */
+html.son-inicio .race-chosen {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+html.son-inicio .race-chosen-name { font-size: 32px !important; gap: 12px; }
+html.son-inicio .race-chosen-emblem { width: 44px !important; height: 44px !important; }
+html.son-inicio .creation-selectors {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 18px;
+}
+html.son-inicio .arrow-selector {
+  flex-direction: column;
+  align-items: stretch !important;
+  gap: 6px;
+  margin: 0 !important;
+}
+html.son-inicio .arrow-selector-label {
+  font-size: 22px !important;
+  width: auto !important;
+}
+html.son-inicio .arrow-selector-control,
+html.son-inicio .gender-toggle {
+  min-height: 86px;
+  width: 100% !important;
+}
+html.son-inicio .arrow-selector-value { font-size: 26px !important; }
+html.son-inicio .center-screen .k-btn.arrow-btn {
+  width: 86px !important;
+  height: 86px !important;
+  font-size: 40px !important;
+}
+html.son-inicio .gender-btn {
+  min-height: 86px;
+  flex: 1;
+}
+html.son-inicio .char-select-left > .row {
+  display: flex;
+  gap: 16px;
+}
+html.son-inicio .char-select-left > .row > .k-input { flex: 1; }
+
+/* Pantalla de carga: letras legibles */
+html.son-movil .loading-inner { zoom: 1.7; }
+
+/* Teclado abierto: movil.js sube la pantalla para que el campo se vea */
+html.son-inicio .center-screen { transition: translate 0.2s ease-out; }
+
+/* ======================================================================== */
+/* B) EN EL JUEGO: HUD original, un poco más transparente                    */
+/* ======================================================================== */
+html.son-enjuego .hud-root .bar-tray,
+html.son-enjuego .hud-root .bar-cluster,
+html.son-enjuego .hud-root .skill-tray,
+html.son-enjuego .hud-root .unique-bar,
+html.son-enjuego .minimap .map-quickbar,
+html.son-enjuego .hud-root .chat-tabs,
+html.son-enjuego .hud-root .chat-input-row,
+html.son-enjuego .hud-root .system-panel .panel-handle {
+  opacity: 0.72;
+  transition: opacity 0.2s;
+}
+html.son-enjuego .hud-root .bar-tray:active,
+html.son-enjuego .hud-root .bar-cluster:active,
+html.son-enjuego .hud-root .skill-tray:active,
+html.son-enjuego .hud-root .unique-bar:active,
+html.son-enjuego .minimap .map-quickbar:active,
+html.son-enjuego .hud-root .chat-panel:focus-within .chat-tabs,
+html.son-enjuego .hud-root .chat-panel:focus-within .chat-input-row {
+  opacity: 1;
+  transition: opacity 0.05s;
+}
+html.son-enjuego .hud-root .chat-messages {
+  background: rgba(10, 8, 6, 0.3);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+html.son-enjuego .hud-root .target-frame {
+  background: rgba(10, 8, 6, 0.4);
+}
+
+/* ---- Joystick (aparece donde arrastras sobre la mitad izquierda) ---- */
+#son-joy {
+  position: fixed;
+  z-index: 50;
+  width: 124px;
+  height: 124px;
+  margin: -62px 0 0 -62px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.1));
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.45);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+#son-joy.activo { opacity: 0.35; }
+#son-joy-pomo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 52px;
+  height: 52px;
+  margin: -26px 0 0 -26px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, rgba(255, 255, 255, 0.85), rgba(220, 205, 160, 0.5));
+}
+html.son-movil .viewport-box canvas { touch-action: none; }
+
+/* «Recordarme»: casilla pegada a su texto */
+html.son-inicio .center-screen > .panel > form.panel-col > label.row { justify-content: flex-start; }
+html.son-inicio .center-screen > .panel > form.panel-col > label.row > input[type="checkbox"] { flex: none !important; }
+
+/* ======================================================================== */
+/* C) MÓVIL v3: chat/System sin marco y ocultables, habilidades en círculos  */
+/*    abajo a la derecha, barras XP/SP a todo el ancho abajo del todo.       */
+/*    Solo CSS sobre los elementos originales: arrastrar habilidades,        */
+/*    teclas, páginas F1-F4 y menú siguen funcionando igual.                 */
+/* ======================================================================== */
+
+/* La barra inferior pasa a ocupar toda la pantalla (sin capturar toques) */
+html.son-enjuego .hud-root .bottom-bar {
+  left: 0; right: 0; top: 0; bottom: 0;
+  transform: none;
+  pointer-events: none;
+  display: block;
+}
+html.son-enjuego .hud-root .bottom-bar > * { pointer-events: auto; }
+/* Sin marco de la bandeja: sus piezas se colocan sueltas */
+html.son-enjuego .hud-root .bar-tray { display: contents; opacity: 1; }
+html.son-enjuego .hud-root .bottom-bar .slot-row,
+html.son-enjuego .hud-root .bottom-bar .k-xp-strip,
+html.son-enjuego .hud-root .bottom-bar .sp-row { pointer-events: auto; }
+
+/* ---- Barras de XP y SP: abajo del todo, de lado a lado ---- */
+html.son-enjuego .hud-root .bottom-bar .k-xp-strip {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  width: auto; height: 9px; margin: 0;
+  border: 0; border-top: 1px solid rgba(0,0,0,.6);
+  background: repeating-linear-gradient(90deg,#0000 0 calc(10% - 1px),#d8c47a40 calc(10% - 1px) 10%), rgba(10,8,6,.55);
+}
+html.son-enjuego .hud-root .bottom-bar .sp-row {
+  position: absolute; left: 0; right: 0; bottom: 9px;
+  width: auto; height: 7px; margin: 0; gap: 0;
+}
+html.son-enjuego .hud-root .bottom-bar .sp-row .sp-strip {
+  height: 6px !important; border: 0; background: rgba(10,8,6,.45); border-radius: 0;
+}
+html.son-enjuego .hud-root .bottom-bar .sp-row .sp-amount {
+  position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%);
+  top: auto; font-size: 17px; text-shadow: 0 1px 3px #000, 0 0 2px #000;
+  pointer-events: none;
+}
+
+/* ---- Habilidades: círculos semitransparentes en abanico ---- */
+html.son-enjuego .hud-root .bottom-bar .slot-row {
+  position: absolute; right: 0; bottom: 0; width: 0; height: 0; display: block;
+}
+html.son-enjuego .hud-root .bottom-bar .slot-row > .slot-row-sep { display: none; }
+html.son-enjuego .hud-root .bottom-bar .slot-row > .bar-slot {
+  position: absolute; margin: 0;
+  --k-slot-size: 72px; width: 72px; height: 72px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 240, 200, .28);
+  background: radial-gradient(circle at 50% 35%, rgba(255,255,255,.10), rgba(0,0,0,.30));
+  box-shadow: 0 2px 8px rgba(0,0,0,.35);
+  opacity: .78;
+  transition: opacity .15s, transform .08s;
+}
+html.son-enjuego .hud-root .bottom-bar .slot-row > .bar-slot:empty { opacity: .38; }
+html.son-enjuego .hud-root .bottom-bar .slot-row > .bar-slot:active { opacity: 1; transform: scale(.93); }
+html.son-enjuego .hud-root .bottom-bar .slot-row > .bar-slot img { border-radius: 50%; }
+html.son-enjuego .hud-root .bottom-bar .slot-row > .bar-slot .k-slot-key {
+  top: auto; bottom: 6px; left: 50%; transform: translateX(-50%); font-size: 15px; max-width: none;
+}
+html.son-enjuego .hud-root .bottom-bar .slot-row > .bar-slot .k-slot-qty,
+html.son-enjuego .hud-root .bottom-bar .slot-row > .bar-slot .k-slot-sub { right: 50%; transform: translateX(50%); bottom: auto; top: 6px; font-size: 15px; }
+html.son-enjuego .hud-root .bottom-bar .slot-row > .bar-slot-m {
+  border: 3px solid rgba(216, 196, 122, .45); opacity: .85;
+}
+html.son-enjuego .hud-root .bottom-bar .slot-row > .bar-slot-m:empty { opacity: .55; }
+html.son-enjuego .bottom-bar .slot-row > .bar-slot-m { right:53px; bottom:71px; width:118px; height:118px; }
+html.son-enjuego .bottom-bar .slot-row > :nth-child(3) { right:266px; bottom:94px; }
+html.son-enjuego .bottom-bar .slot-row > :nth-child(4) { right:252px; bottom:167px; }
+html.son-enjuego .bottom-bar .slot-row > :nth-child(5) { right:210px; bottom:228px; }
+html.son-enjuego .bottom-bar .slot-row > :nth-child(6) { right:149px; bottom:270px; }
+html.son-enjuego .bottom-bar .slot-row > :nth-child(7) { right:76px; bottom:284px; }
+html.son-enjuego .bottom-bar .slot-row > :nth-child(8) { right:361px; bottom:94px; }
+html.son-enjuego .bottom-bar .slot-row > :nth-child(9) { right:339px; bottom:203px; }
+html.son-enjuego .bottom-bar .slot-row > :nth-child(10) { right:278px; bottom:296px; }
+html.son-enjuego .bottom-bar .slot-row > :nth-child(11) { right:185px; bottom:357px; }
+html.son-enjuego .bottom-bar .slot-row > :nth-child(12) { right:76px; bottom:379px; }
+/* Página F1-F4: pequeña, pegada al borde, encima del botón grande */
+html.son-enjuego .hud-root .bottom-bar .slot-row > .page-col {
+  position: absolute; right: 10px; bottom: 203px; width: 44px; gap: 4px; opacity: .7;
+}
+html.son-enjuego .hud-root .bottom-bar .page-col button {
+  width: 44px; height: 30px; font-size: 14px; border-radius: 15px;
+  background: rgba(0,0,0,.3); border-color: rgba(255,240,200,.28);
+}
+html.son-enjuego .hud-root .bottom-bar .page-col .page-num { font-size: 15px; text-shadow: 0 1px 2px #000; }
+
+/* Menú y sus 4 accesos: abajo, a la izquierda del abanico */
+html.son-enjuego .hud-root .bottom-bar .bar-cluster {
+  position: absolute; right: 450px; bottom: 26px;
+}
+
+/* La bandeja extra de habilidades (rejilla 2x5) se oculta en el móvil */
+html.son-enjuego .hud-root .skill-tray { display: none; }
+
+/* ---- Chat y System: sin marco, solo letras ---- */
+html.son-enjuego .hud-root .chat-panel .chat-messages,
+html.son-enjuego .hud-root .system-panel .chat-messages {
+  background: transparent; border: 0; box-shadow: none;
+  font-size: 19px; line-height: 1.3;
+  text-shadow: 0 1px 2px #000, 0 0 3px #000, 0 0 1px #000;
+  scrollbar-width: none;
+}
+html.son-enjuego .hud-root .chat-messages::-webkit-scrollbar { display: none; }
+html.son-enjuego .hud-root .chat-tabs button { background: transparent; border-color: transparent; text-shadow: 0 1px 2px #000; }
+html.son-enjuego .hud-root .chat-input-row .k-input { background: rgba(0,0,0,.25); border-color: rgba(255,255,255,.12); }
+html.son-enjuego .hud-root .system-panel .panel-handle { background: transparent; text-shadow: 0 1px 2px #000; }
+html.son-enjuego .hud-root .k-window-resize { display: none; }
+/* System: a la izquierda, encima del chat (lejos del abanico de habilidades) */
+html.son-enjuego .hud-root .system-panel {
+  left: 12px !important; top: 250px !important; width: 420px !important; height: 190px !important;
+}
+html.son-enjuego .hud-root .chat-panel { width: 420px !important; }
+
+/* Ocultos con sus botones */
+html.son-chat-oculto .hud-root .chat-panel { visibility: hidden; }
+html.son-sys-oculto .hud-root .system-panel { visibility: hidden; }
+
+/* Botones para ocultar/mostrar (los crea movil.js) */
+.son-ocultar {
+  position: fixed; z-index: 2147483000;
+  width: 30px; height: 30px; border-radius: 50%;
+  border: 1px solid rgba(255, 240, 200, .35);
+  background: rgba(0, 0, 0, .35); color: #f2e6c4;
+  font: 600 13px/1 system-ui, sans-serif; padding: 0;
+  display: none; align-items: center; justify-content: center;
+  opacity: .7; touch-action: manipulation;
+}
+.son-ocultar:active { opacity: 1; }
+html.son-enjuego .son-ocultar { display: flex; }
+
+/* ---- Botón de ataque básico: disco gris con espada (hueco M vacío) ---- */
+html.son-enjuego .hud-root .bottom-bar .slot-row > .bar-slot-m:not(:has(img)) {
+  background:
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><g transform='rotate(-45 50 50)' stroke='%2322252a' stroke-width='2.2' stroke-linejoin='round'><path d='M50 6 L59 19 L59 60 L41 60 L41 19 Z' fill='%23eef1f4'/><path d='M50 14 L50 58' stroke='%2399a0a8' stroke-width='2'/><rect x='31' y='60' width='38' height='7' rx='2' fill='%23c9ced4'/><rect x='45' y='67' width='10' height='17' fill='%23aeb4bb'/><path d='M50 84 L56 90 L50 96 L44 90 Z' fill='%23dde1e5'/></g></svg>") center / 72% no-repeat,
+    radial-gradient(circle at 45% 35%, rgba(120,124,132,.80), rgba(58,61,67,.80) 70%, rgba(40,42,46,.85));
+  border: 3px solid rgba(205, 210, 216, .55);
+  box-shadow: 0 3px 10px rgba(0,0,0,.45), inset 0 2px 3px rgba(255,255,255,.18);
+  opacity: .82;
+}
+html.son-enjuego .hud-root .bottom-bar .slot-row > .bar-slot-m:not(:has(img)) .k-slot-key { display: none; }
+html.son-enjuego .hud-root .bottom-bar .slot-row > .bar-slot-m:not(:has(img)):active { opacity: 1; transform: scale(.92); }
+
+/* ======================================================================== */
+/* D) MARCO DEL PERSONAJE (retrato, nombre, nivel, vida y maná)              */
+/* ------------------------------------------------------------------------ */
+/* El dibujo es la imagen  movil/marco/marco-personaje.svg  (480 x 200 px    */
+/* del juego). Puedes cambiarla por un PNG del MISMO tamaño y proporción.    */
+/* Encima se colocan las piezas REALES del juego; las medidas de abajo son   */
+/* posiciones dentro de ese lienzo de 480 x 200.                             */
+/* ======================================================================== */
+html.son-enjuego .hud-root .char-frame {
+  top: 6px; left: 6px;
+  width: 480px; height: 200px;
+  display: block; padding: 0;
+  border: 0 !important; border-image: none !important; border-radius: 0 !important;
+  background: url("marco/marco-personaje.svg") 0 0 / 100% 100% no-repeat !important;
+  box-shadow: none !important;
+  /* TAMAÑO: 0.8 = 80 % (384 x 160). Cambia este número para agrandarlo o achicarlo. */
+  transform: scale(.8); transform-origin: 0 0;
+}
+html.son-enjuego .hud-root .char-frame::before,
+html.son-enjuego .hud-root .char-frame::after { display: none !important; }
+
+/* Retrato dentro del medallón (centro 118,96 · diámetro 120) */
+html.son-enjuego .hud-root .char-frame .k-portrait {
+  position: absolute; left: 58px; top: 36px;
+  width: 120px !important; height: 120px !important;
+  border: 0 !important; font-size: 54px !important;
+  background: radial-gradient(circle at 50% 40%, #2c3f66, #0b1222) !important;
+  box-shadow: inset 0 0 14px #000 !important;
+}
+
+/* Nombre (placa oscura) y nivel (placa de bronce) */
+html.son-enjuego .hud-root .char-frame .vitals { position: static; }
+html.son-enjuego .hud-root .char-frame .who {
+  position: absolute; left: 200px; top: 24px;
+  width: 278px; height: 38px; padding-right: 130px; box-sizing: border-box;
+  margin: 0; line-height: 38px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font: 600 25px/38px Georgia, "Noto Serif", "Times New Roman", serif;
+  color: #eef2f6; text-shadow: 0 2px 3px #000, 0 0 2px #000;
+}
+html.son-enjuego .hud-root .char-frame .who .meta {
+  position: absolute; left: 182px; top: 0; width: 92px; text-align: center;
+  font: 700 24px/38px Georgia, "Noto Serif", "Times New Roman", serif;
+  color: #f3dca4; text-shadow: 0 2px 3px #000;
+}
+
+/* Barras de vida y maná (dentro de sus ranuras) */
+html.son-enjuego .hud-root .char-frame .vitals > .k-bar {
+  position: absolute; left: 212px; width: 242px;
+  height: 22px !important; margin: 0;
+  border: 0; border-radius: 2px; clip-path: none;
+  box-shadow: inset 0 2px 5px rgba(0,0,0,.9);
+}
+html.son-enjuego .hud-root .char-frame .vitals > .k-bar[data-kind=hp] { top: 84px; background: #2a0b0e; }
+html.son-enjuego .hud-root .char-frame .vitals > .k-bar[data-kind=mp] { top: 120px; background: #0b1426; }
+html.son-enjuego .hud-root .char-frame .vitals > .k-bar[data-kind=hp] .k-bar-fill {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.35), rgba(255,255,255,0) 45%),
+    repeating-linear-gradient(115deg, transparent 0 13px, rgba(255,170,130,.22) 13px 15px, transparent 15px 27px),
+    linear-gradient(180deg, #ff6b57, #d4292c 45%, #870c14);
+  box-shadow: 0 0 9px rgba(255,80,60,.75);
+}
+html.son-enjuego .hud-root .char-frame .vitals > .k-bar[data-kind=mp] .k-bar-fill {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.35), rgba(255,255,255,0) 45%),
+    repeating-linear-gradient(65deg, transparent 0 13px, rgba(160,220,255,.22) 13px 15px, transparent 15px 27px),
+    linear-gradient(180deg, #6fb8ff, #2a7be0 45%, #123f9a);
+  box-shadow: 0 0 9px rgba(70,150,255,.75);
+}
+html.son-enjuego .hud-root .char-frame .vitals > .k-bar .k-bar-text {
+  font: 700 17px/22px Arial, "Roboto", sans-serif; letter-spacing: .4px;
+  color: #fff; text-shadow: 0 1px 2px #000, 0 0 3px #000;
+}
+
+/* Maestrías en los engastes vacíos 3 y 4 (las 2 gemas rojas son decoración) */
+html.son-enjuego .hud-root .char-frame .char-masteries {
+  position: absolute; inset: 0; display: block; pointer-events: none;
+}
+html.son-enjuego .hud-root .char-frame .char-masteries > span { position: absolute; width: 18px; height: 18px; }
+html.son-enjuego .hud-root .char-frame .char-masteries > span:nth-child(1) { left: 25px; top: 124px; }
+html.son-enjuego .hud-root .char-frame .char-masteries > span:nth-child(2) { left: 50px; top: 157px; }
+html.son-enjuego .hud-root .char-frame .char-masteries img {
+  width: 18px !important; height: 18px !important; border: 0 !important; border-radius: 50% !important;
+}
+
+/* Buffs a la derecha del marco; System un poco más abajo */
+html.son-enjuego .hud-root .buff-bar { left: 404px; top: 10px; right: auto; width: max(160px, calc(50% - 524px)); }
+html.son-enjuego .hud-root .system-panel { top: 232px !important; height: 190px !important; }
+
+/* ======================================================================== */
+/* E) ESTILO BRONCE EN EL RESTO DEL HUD (mismo estilo que el marco)          */
+/* ------------------------------------------------------------------------ */
+/* --son-bz = bronce dorado de los bordes · --son-pizarra = relleno oscuro   */
+/* ======================================================================== */
+html.son-enjuego {
+  --son-bz: linear-gradient(160deg, #fbe8b8 0%, #dcb574 22%, #8d6532 50%, #d2a965 78%, #5d3f1a 100%);
+  --son-pizarra: radial-gradient(circle at 50% 35%, rgba(59,71,85,.55), rgba(16,21,28,.78) 75%);
+  --son-pizarra-sol: radial-gradient(circle at 50% 35%, #3b4755, #171d25 75%);
+  --son-filo: 0 0 0 1.5px rgba(29,19,9,.9), 0 3px 8px rgba(0,0,0,.5);
+}
+
+/* ---- Círculos de habilidades: aro de bronce, interior pizarra translúcido ---- */
+html.son-enjuego .hud-root .bottom-bar .slot-row > .bar-slot {
+  border: 3px solid transparent;
+  background: var(--son-pizarra) padding-box, var(--son-bz) border-box;
+  box-shadow: var(--son-filo), inset 0 0 10px rgba(0,0,0,.7);
+}
+html.son-enjuego .hud-root .bottom-bar .slot-row > .bar-slot .k-slot-key {
+  color: #f3dca4; font-family: Georgia, "Noto Serif", serif; font-weight: 700;
+  text-shadow: 0 1px 2px #000, 0 0 3px #000;
+}
+/* Botón grande M: aro de bronce más grueso */
+html.son-enjuego .hud-root .bottom-bar .slot-row > .bar-slot-m { border-width: 5px; border-color: transparent; }
+html.son-enjuego .hud-root .bottom-bar .slot-row > .bar-slot-m:not(:has(img)) {
+  border: 5px solid transparent;
+  background:
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><g transform='rotate(-45 50 50)' stroke='%2322252a' stroke-width='2.2' stroke-linejoin='round'><path d='M50 6 L59 19 L59 60 L41 60 L41 19 Z' fill='%23eef1f4'/><path d='M50 14 L50 58' stroke='%2399a0a8' stroke-width='2'/><rect x='31' y='60' width='38' height='7' rx='2' fill='%23e2c07e'/><rect x='45' y='67' width='10' height='17' fill='%238d6532'/><path d='M50 84 L56 90 L50 96 L44 90 Z' fill='%23dcb574'/></g></svg>") center / 70% no-repeat padding-box,
+    var(--son-pizarra-sol) padding-box,
+    var(--son-bz) border-box;
+  box-shadow: var(--son-filo), inset 0 0 14px rgba(0,0,0,.8);
+}
+/* Páginas F1-F4 */
+html.son-enjuego .hud-root .bottom-bar .page-col button {
+  border: 2px solid transparent;
+  background: linear-gradient(#3b4755, #171d25) padding-box, var(--son-bz) border-box;
+  color: #f3dca4; box-shadow: var(--son-filo);
+}
+
+/* ---- Menú y sus 4 accesos: más grandes ---- */
+html.son-enjuego .hud-root .bottom-bar .bar-cluster {
+  right: 462px; bottom: 24px; width: 304px; gap: 10px;
+}
+html.son-enjuego .hud-root .bar-cluster .menu-toggle {
+  height: 46px; gap: 10px;
+  font: 700 20px Georgia, "Noto Serif", serif; letter-spacing: 2px; color: #f3dca4;
+  text-shadow: 0 1px 2px #000;
+  border: 2px solid transparent; border-radius: 8px;
+  background: linear-gradient(#3b4755, #171d25) padding-box, var(--son-bz) border-box;
+  box-shadow: var(--son-filo);
+}
+html.son-enjuego .hud-root .bar-cluster .menu-unread {
+  min-width: 24px; font-size: 15px; line-height: 24px; border-radius: 12px; top: -10px; right: -8px;
+}
+html.son-enjuego .hud-root .bar-cluster .cluster-icons { justify-content: space-between; }
+html.son-enjuego .hud-root .bar-cluster .cluster-icons .k-menubtn {
+  width: 66px !important; height: 66px !important; padding: 10px;
+  border: 3px solid transparent;
+  background: var(--son-pizarra-sol) padding-box, var(--son-bz) border-box;
+  box-shadow: var(--son-filo), inset 0 0 10px rgba(0,0,0,.7);
+}
+html.son-enjuego .hud-root .bar-cluster .cluster-icons .k-menubtn:active { transform: scale(.93); }
+html.son-enjuego .hud-root .bar-cluster .menu-popup button { font-size: 22px; padding: 12px 20px; }
+
+/* ---- Minimapa: anillo de bronce con runas (movil/marco/marco-minimapa.svg) ---- */
+html.son-enjuego .minimap {
+  top: 8px; right: 12px; width: 216px;
+  display: flex; flex-direction: column; align-items: center;
+}
+html.son-enjuego .minimap .map-wrap { order: -1; margin: 28px auto 28px; }
+html.son-enjuego .minimap canvas { border: 0 !important; width: 160px; height: 160px; }
+html.son-enjuego .minimap .map-frame {
+  inset: -28px; border-radius: 0;
+  background: url("marco/marco-minimapa.svg") center / 100% 100% no-repeat !important;
+}
+/* Nombre de la zona: placa sobre el borde inferior del anillo */
+html.son-enjuego .minimap .zone-label {
+  position: absolute; top: 202px; left: 50%; transform: translateX(-50%);
+  max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  margin: 0; padding: 2px 14px; z-index: 2;
+  font: 700 16px/22px Georgia, "Noto Serif", serif; color: #f3dca4; text-shadow: 0 1px 2px #000;
+  border: 2px solid transparent; border-radius: 6px;
+  background: linear-gradient(#3b4755, #171d25) padding-box, var(--son-bz) border-box;
+  box-shadow: var(--son-filo);
+}
+html.son-enjuego .minimap .coords { margin-top: 16px; }
+html.son-enjuego .minimap .coords span { font-size: 14px; color: #f3dca4; }
+/* Botones rápidos del minimapa: en columna a su izquierda (no chocan con el abanico) */
+html.son-enjuego .minimap .map-quickbar {
+  position: absolute; right: 100%; top: 34px; margin: 0 6px 0 0; padding: 0;
+  flex-direction: column; gap: 8px;
+}
+html.son-enjuego .minimap .map-quick,
+html.son-enjuego .minimap .map-zoom-btn,
+html.son-enjuego .minimap .map-world {
+  border: 2px solid transparent !important;
+  background: var(--son-pizarra-sol) padding-box, var(--son-bz) border-box !important;
+  box-shadow: var(--son-filo); color: #f3dca4;
+}
+html.son-enjuego .minimap .map-quick { border-radius: 50% !important; }
+html.son-enjuego .minimap .map-world { top: -14px; right: -14px; }
+
+/* Botones de ocultar chat / System con el mismo acabado */
+html.son-enjuego .son-ocultar {
+  border: 2px solid transparent !important;
+  background: linear-gradient(#3b4755, #171d25) padding-box, var(--son-bz) border-box !important;
+  color: #f3dca4 !important;
+}
+
+/* estilo bronce v2 */
+
+/* ======================================================================== */
+/* F) REACOMODO v4 (2026-12-14)                                              */
+/*  - espada de ataque más grande                                            */
+/*  - Menú arriba, a la izquierda del minimapa; al abrirlo, todas las        */
+/*    opciones a la vista en 3 columnas                                      */
+/*  - los 4 accesos centrados abajo                                          */
+/*  - barra de únicos ("Spawned") fuera                                      */
+/*  - nada se mueve al tocar las habilidades                                 */
+/* ======================================================================== */
+
+/* ---- Espada de ataque básico: grande ---- */
+html.son-enjuego .hud-root .bottom-bar .slot-row > .bar-slot.bar-slot-m {
+  --k-slot-size: 150px; width: 150px; height: 150px;
+  right: 38px; bottom: 56px;
+}
+html.son-enjuego .hud-root .bottom-bar .slot-row > .page-col { bottom: 222px; }
+
+/* ---- Menú: el grupo se deshace y cada pieza se coloca por separado ---- */
+html.son-enjuego .hud-root .bottom-bar .bar-cluster { display: contents; }
+html.son-enjuego .hud-root .bar-cluster .menu-toggle {
+  position: absolute; top: 18px; right: 296px; bottom: auto; left: auto;
+  width: 150px; height: 48px; pointer-events: auto;
+}
+/* Menú abierto: hacia abajo, en 3 columnas, todo visible */
+html.son-enjuego .hud-root .bar-cluster .menu-popup {
+  position: absolute; top: 74px; right: 296px; bottom: auto; left: auto;
+  width: auto; max-height: calc(100% - 120px); overflow-y: auto;
+  display: grid; grid-template-columns: repeat(3, minmax(190px, auto)); gap: 4px;
+  padding: 8px; pointer-events: auto; z-index: 60;
+  border: 2px solid transparent; border-radius: 10px;
+  background: linear-gradient(rgba(23,29,37,.94), rgba(12,15,20,.94)) padding-box, var(--son-bz) border-box;
+  box-shadow: var(--son-filo), 0 10px 30px rgba(0,0,0,.6);
+}
+html.son-enjuego .hud-root .bar-cluster .menu-popup button {
+  font-size: 20px; padding: 11px 16px; border-radius: 6px; white-space: nowrap;
+  color: #f3dca4; text-shadow: 0 1px 2px #000;
+}
+html.son-enjuego .hud-root .bar-cluster .menu-popup button:active { background: rgba(216,196,122,.22); }
+
+/* ---- Los 4 accesos: centrados abajo ---- */
+html.son-enjuego .hud-root .bar-cluster .cluster-icons {
+  position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%);
+  width: auto; gap: 22px; justify-content: center; pointer-events: auto;
+}
+
+/* ---- Barra de únicos ("Spawned"): fuera ---- */
+html.son-enjuego .hud-root .unique-bar { display: none !important; }
+
+/* ---- Que nada se mueva al tocar ---- */
+html.son-enjuego .viewport-stage,
+html.son-enjuego .viewport-box,
+html.son-enjuego .hud-root,
+html.son-enjuego .hud-root .bottom-bar { overflow: hidden; overscroll-behavior: none; }
+html.son-enjuego .hud-root .bottom-bar .slot-row > .bar-slot,
+html.son-enjuego .hud-root .bar-cluster .k-menubtn {
+  -webkit-tap-highlight-color: transparent; outline: none; touch-action: manipulation;
+}
+html.son-enjuego .hud-root .bottom-bar .slot-row > .bar-slot:focus { outline: none; }
+
+/* ---- Botones de chat y System: dos círculos abajo a la izquierda ---- */
+html.son-enjuego .son-ocultar { width: 44px; height: 44px; font-size: 18px; }
+
+/* ======================================================================== */
+/* G) MÁS TRANSPARENTE (2026-12-14): se ve más la escena                     */
+/* ======================================================================== */
+html.son-enjuego .hud-root .char-frame { opacity: .82; }
+html.son-enjuego .hud-root .minimap { opacity: .8; }
+html.son-enjuego .hud-root .bottom-bar .slot-row > .bar-slot { opacity: .6; }
+html.son-enjuego .hud-root .bottom-bar .slot-row > .bar-slot:empty { opacity: .3; }
+html.son-enjuego .hud-root .bottom-bar .slot-row > .bar-slot.bar-slot-m { opacity: .7; }
+html.son-enjuego .hud-root .bottom-bar .slot-row > .bar-slot:active { opacity: 1; }
+html.son-enjuego .hud-root .bottom-bar .slot-row > .page-col { opacity: .55; }
+html.son-enjuego .hud-root .bar-cluster .menu-toggle { opacity: .75; }
+html.son-enjuego .hud-root .bar-cluster .cluster-icons { opacity: .7; }
+html.son-enjuego .son-ocultar { opacity: .55; }
+html.son-enjuego .hud-root .target-frame { opacity: .85; }
+
+/* ======================================================================== */
+/* I) TUS IMÁGENES (carpeta movil/mis-imagenes/)                             */
+/*  Cada regla solo se activa si existe el PNG de esa pieza (movil.js pone   */
+/*  la clase mi-NOMBRE y la variable --mi-NOMBRE). Si no está, queda el      */
+/*  diseño de siempre. Plantillas y medidas: movil/plantillas-diseno/        */
+/* ======================================================================== */
+
+/* Marco del personaje: 480 x 200 (PNG 960 x 400) */
+html.mi-marco-personaje.son-enjuego .hud-root .char-frame {
+  background: var(--mi-marco-personaje) 0 0 / 100% 100% no-repeat !important;
+}
+/* Relleno de vida y maná: 242 x 22 (PNG 484 x 44), se descubre de izquierda a derecha */
+html.mi-textura-vida.son-enjuego .hud-root .char-frame .vitals > .k-bar[data-kind=hp] .k-bar-fill {
+  background: var(--mi-textura-vida) 0 0 / 242px 100% no-repeat !important; box-shadow: none !important;
+}
+html.mi-textura-mana.son-enjuego .hud-root .char-frame .vitals > .k-bar[data-kind=mp] .k-bar-fill {
+  background: var(--mi-textura-mana) 0 0 / 242px 100% no-repeat !important; box-shadow: none !important;
+}
+
+/* Anillo del minimapa: 216 x 216 (PNG 432 x 432), centro transparente de 160 */
+html.mi-anillo-minimapa.son-enjuego .minimap .map-frame {
+  background: var(--mi-anillo-minimapa) center / 100% 100% no-repeat !important;
+}
+
+/* Botón de ataque: 150 x 150 (PNG 300 x 300). Sustituye disco y espada */
+html.mi-boton-ataque.son-enjuego .hud-root .bottom-bar .slot-row > .bar-slot-m:not(:has(img)) {
+  background: var(--mi-boton-ataque) center / 100% 100% no-repeat !important;
+  border: 0 !important; box-shadow: none !important;
+}
+
+/* Habilidades: 72 x 72 (PNG 144 x 144). Fondo detrás del icono y aro encima */
+html.mi-fondo-habilidad.son-enjuego .hud-root .bottom-bar .slot-row > .bar-slot:not(.bar-slot-m) {
+  background: var(--mi-fondo-habilidad) center / 100% 100% no-repeat !important;
+  border: 0 !important; box-shadow: none !important;
+}
+html.mi-aro-habilidad.son-enjuego .hud-root .bottom-bar .slot-row > .bar-slot:not(.bar-slot-m) img {
+  inset: 12%; width: 76%; height: 76%; border-radius: 50%;
+}
+html.mi-aro-habilidad.son-enjuego .hud-root .bottom-bar .slot-row > .bar-slot:not(.bar-slot-m)::after {
+  content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  background: var(--mi-aro-habilidad) center / 100% 100% no-repeat;
+}
+html.mi-aro-habilidad.son-enjuego .hud-root .bottom-bar .slot-row > .bar-slot .k-slot-key,
+html.mi-aro-habilidad.son-enjuego .hud-root .bottom-bar .slot-row > .bar-slot .k-slot-qty { z-index: 4; }
+
+/* Botón Menú: 150 x 48 (PNG 300 x 96). El texto "Menu" lo pone el juego */
+html.mi-boton-menu.son-enjuego .hud-root .bar-cluster .menu-toggle {
+  background: var(--mi-boton-menu) center / 100% 100% no-repeat !important;
+  border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+}
+/* Fondo del menú abierto: 9 cortes (PNG 240 x 240, esquinas de 60) */
+html.mi-fondo-menu.son-enjuego .hud-root .bar-cluster .menu-popup {
+  border: 30px solid transparent !important; border-radius: 0 !important;
+  border-image: var(--mi-fondo-menu) 60 fill / 30px stretch !important;
+  background: none !important; padding: 0 !important;
+}
+
+/* Los 4 accesos: 66 x 66 (PNG 132 x 132). Es el botón entero, círculo incluido */
+html.son-enjuego .hud-root .bar-cluster .cluster-icons .k-menubtn img { transition: none; }
+html.mi-icono-personaje.son-enjuego .hud-root .cluster-icons .k-menubtn:nth-child(1),
+html.mi-icono-habilidades.son-enjuego .hud-root .cluster-icons .k-menubtn:nth-child(2),
+html.mi-icono-inventario.son-enjuego .hud-root .cluster-icons .k-menubtn:nth-child(3),
+html.mi-icono-tienda.son-enjuego .hud-root .cluster-icons .k-menubtn:nth-child(4) {
+  padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important;
+}
+html.mi-icono-personaje.son-enjuego .hud-root .cluster-icons .k-menubtn:nth-child(1) img { content: var(--mi-icono-personaje); width: 100%; height: 100%; }
+html.mi-icono-habilidades.son-enjuego .hud-root .cluster-icons .k-menubtn:nth-child(2) img { content: var(--mi-icono-habilidades); width: 100%; height: 100%; }
+html.mi-icono-inventario.son-enjuego .hud-root .cluster-icons .k-menubtn:nth-child(3) img { content: var(--mi-icono-inventario); width: 100%; height: 100%; }
+html.mi-icono-tienda.son-enjuego .hud-root .cluster-icons .k-menubtn:nth-child(4) img { content: var(--mi-icono-tienda); width: 100%; height: 100%; }
+
+/* Botones de chat y System: 44 x 44 (PNG 88 x 88). Oculto = más tenue */
+html.mi-boton-chat.son-enjuego .son-ocultar[data-cual=chat],
+html.mi-boton-system.son-enjuego .son-ocultar[data-cual=system] {
+  border: 0 !important; box-shadow: none !important; font-size: 0 !important; color: transparent !important;
+}
+html.mi-boton-chat.son-enjuego .son-ocultar[data-cual=chat] { background: var(--mi-boton-chat) center / 100% 100% no-repeat !important; }
+html.mi-boton-system.son-enjuego .son-ocultar[data-cual=system] { background: var(--mi-boton-system) center / 100% 100% no-repeat !important; }
+html.mi-boton-chat.son-chat-oculto.son-enjuego .son-ocultar[data-cual=chat],
+html.mi-boton-system.son-sys-oculto.son-enjuego .son-ocultar[data-cual=system] { opacity: .35 !important; }
+
+/* Joystick: base 124 x 124 (PNG 248 x 248) y palanca 52 x 52 (PNG 104 x 104) */
+html.mi-joystick-base #son-joy {
+  background: var(--mi-joystick-base) center / 100% 100% no-repeat; box-shadow: none;
+}
+html.mi-joystick-base #son-joy.activo { opacity: .75; }
+html.mi-joystick-palanca #son-joy-pomo {
+  background: var(--mi-joystick-palanca) center / 100% 100% no-repeat; box-shadow: none; border: 0;
+}
+/* Con tu marco: las 2 maestrías quedan en los 2 aros pequeños de la izquierda (posición normal) */
+
+/* ======================================================================== */
+/* J) AJUSTES A TUS IMÁGENES (2026-12-15)                                    */
+/*  Medidas dentro del lienzo del marco (480 x 200):                         */
+/*  canal de vida 239,89 → 443,104 · canal de maná 239,123 → 443,138         */
+/*  placa del nombre 210,28 → 378,57 · escudo del nivel centrado en x 427    */
+/* ======================================================================== */
+@font-face { font-family: "Cinzel"; src: url("/epic/fuentes/Cinzel.ttf") format("truetype"); font-weight: 400 900; font-display: swap; }
+
+/* Barras: solo el relleno, sin fondo propio, para que se vea el canal del marco */
+html.mi-marco-personaje.son-enjuego .hud-root .char-frame .vitals > .k-bar {
+  left: 239px; width: 204px; height: 15px !important;
+  background: transparent !important; box-shadow: none !important; border-radius: 3px; overflow: hidden;
+}
+html.mi-marco-personaje.son-enjuego .hud-root .char-frame .vitals > .k-bar[data-kind=hp] { top: 89px; }
+html.mi-marco-personaje.son-enjuego .hud-root .char-frame .vitals > .k-bar[data-kind=mp] { top: 123px; }
+html.mi-marco-personaje.son-enjuego .hud-root .char-frame .vitals > .k-bar .k-bar-fill { box-shadow: none !important; }
+html.mi-marco-personaje.mi-textura-vida.son-enjuego .hud-root .char-frame .vitals > .k-bar[data-kind=hp] .k-bar-fill,
+html.mi-marco-personaje.mi-textura-mana.son-enjuego .hud-root .char-frame .vitals > .k-bar[data-kind=mp] .k-bar-fill {
+  background-size: 204px 100% !important;
+}
+
+/* Letras doradas (como el nivel), fuente Cinzel */
+html.son-enjuego .hud-root .char-frame .who,
+html.son-enjuego .hud-root .char-frame .who .meta,
+html.son-enjuego .hud-root .char-frame .vitals > .k-bar .k-bar-text {
+  font-family: "Cinzel", Georgia, "Noto Serif", serif !important;
+  color: #f3dca4 !important;
+  text-shadow: 0 1px 0 #3a2508, 0 2px 3px #000, 0 0 2px #000 !important;
+}
+html.son-enjuego .hud-root .char-frame .vitals > .k-bar .k-bar-text { font-weight: 700; letter-spacing: .6px; }
+
+/* Nombre centrado en su placa y nivel centrado en el escudo */
+html.mi-marco-personaje.son-enjuego .hud-root .char-frame .who {
+  left: 210px; top: 28px; width: 168px; height: 29px; padding: 0 6px;
+  text-align: center; overflow: visible;
+  font-weight: 700; font-size: 21px; line-height: 29px; letter-spacing: .5px;
+}
+html.mi-marco-personaje.son-enjuego .hud-root .char-frame .who .meta {
+  left: 171px; top: 0; width: 92px; height: 29px;
+  font-weight: 700; font-size: 18px; line-height: 29px;
+}
+html.mi-marco-personaje.son-enjuego .hud-root .char-frame .vitals > .k-bar .k-bar-text {
+  font-size: 13px; line-height: 15px;
+}
+
+/* Botón Menú: tu imagen ya trae la palabra, se quita el texto del juego */
+html.mi-boton-menu.son-enjuego .hud-root .bar-cluster .menu-toggle > :not(.menu-unread) { display: none !important; }
+
+/* Los 4 accesos: más grandes y sin transparencia */
+html.son-enjuego .hud-root .bar-cluster .cluster-icons { opacity: 1 !important; gap: 26px; }
+html.son-enjuego .hud-root .bar-cluster .cluster-icons .k-menubtn { width: 80px !important; height: 80px !important; }
+
+/* Habilidades y ataque básico: sin transparencia */
+html.son-enjuego .hud-root .bottom-bar .slot-row > .bar-slot,
+html.son-enjuego .hud-root .bottom-bar .slot-row > .bar-slot:empty,
+html.son-enjuego .hud-root .bottom-bar .slot-row > .bar-slot.bar-slot-m { opacity: 1 !important; }
+
+/* ======================================================================== */
+/* K) TUS VENTANAS: inventario, personaje, Item Mall y habilidades           */
+/*  Marco en 9 cortes: PNG 480 x 480, esquinas de 80 que no se estiran.      */
+/*  Plantillas: movil/plantillas-diseno/plantilla-ventana-*.png             */
+/* ======================================================================== */
+html.mi-ventana-inventario .k-window.inv-window,
+html.mi-ventana-personaje .k-window.char-window,
+html.mi-ventana-itemmall .k-window.item-mall-window,
+html.mi-ventana-habilidades .k-window.mastery-window {
+  border: 28px solid transparent !important; border-radius: 0 !important;
+  background: none !important; padding: 4px 6px !important;
+}
+html.mi-ventana-inventario .k-window.inv-window { border-image: var(--mi-ventana-inventario) 80 fill / 28px stretch !important; }
+html.mi-ventana-personaje .k-window.char-window { border-image: var(--mi-ventana-personaje) 80 fill / 28px stretch !important; }
+html.mi-ventana-itemmall .k-window.item-mall-window { border-image: var(--mi-ventana-itemmall) 80 fill / 28px stretch !important; }
+html.mi-ventana-habilidades .k-window.mastery-window { border-image: var(--mi-ventana-habilidades) 80 fill / 28px stretch !important; }
+
+/* Barra del título (320 x 32, PNG 640 x 64), común a todas las ventanas */
+html.mi-titulo-ventana .k-window > .k-window-title {
+  background: var(--mi-titulo-ventana) center / 100% 100% no-repeat;
+  border-bottom: 0 !important; min-height: 32px; padding: 2px 6px 2px 12px; box-sizing: border-box;
+}
+/* Botón cerrar (32 x 32, PNG 64 x 64) */
+html.mi-boton-cerrar .k-window .k-close {
+  width: 32px !important; height: 32px !important; font-size: 0 !important; color: transparent !important;
+  border: 0 !important; background: var(--mi-boton-cerrar) center / 100% 100% no-repeat !important;
+}
+/* Pestañas (PNG 200 x 56): normal y activa */
+html.mi-pestana .k-window .k-tab {
+  border: 0 !important; border-radius: 0 !important;
+  background: var(--mi-pestana) center / 100% 100% no-repeat !important;
+}
+html.mi-pestana-activa .k-window .k-tab[data-active] {
+  border: 0 !important; border-radius: 0 !important;
+  background: var(--mi-pestana-activa) center / 100% 100% no-repeat !important;
+}
+/* Casillas de objetos y habilidades dentro de las ventanas (PNG 80 x 80) */
+html.mi-casilla .k-window .k-slot {
+  background: var(--mi-casilla) center / 100% 100% no-repeat !important; border-color: transparent !important;
+}
+/* Botones de las ventanas (9 cortes: PNG 240 x 72, esquinas de 24) */
+html.mi-boton-ventana .k-window .k-btn {
+  border: 12px solid transparent !important; border-radius: 0 !important; background: none !important;
+  border-image: var(--mi-boton-ventana) 24 fill / 12px stretch !important; padding: 0 6px !important;
+}

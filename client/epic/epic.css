@@ -1,0 +1,601 @@
+/* =========================================================================
+   EPIC ROAD — estilo cinematográfico de las pantallas fuera del juego.
+   Solo actúa con html.epic-pre (fuera del juego). En el juego no cambia nada.
+   Colores: oro viejo sobre noche cálida.
+   ========================================================================= */
+@font-face { font-family: "Cinzel"; src: url("/epic/fuentes/Cinzel.ttf") format("truetype"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: "Cinzel Decorative"; src: url("/epic/fuentes/CinzelDecorative-Bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Cinzel Decorative"; src: url("/epic/fuentes/CinzelDecorative-Black.ttf") format("truetype"); font-weight: 900; font-display: swap; }
+
+html.epic {
+  --epic-oro: #e9c77b;
+  --epic-oro-claro: #fff1c9;
+  --epic-oro-osc: #a8722a;
+  --epic-tinta: #f3ead4;
+  --epic-tenue: rgba(236, 220, 182, 0.62);
+  --epic-linea: rgba(233, 199, 123, 0.26);
+  --epic-cristal: linear-gradient(165deg, rgba(22, 17, 13, 0.80), rgba(8, 7, 6, 0.64));
+  --epic-metal: linear-gradient(100deg, #6e4a1c 0%, #f3d68b 18%, #c8963f 34%, #fff6d6 48%, #b07a2e 62%, #f6e3a6 80%, #7a5320 100%);
+  --epic-cielo: linear-gradient(180deg, #10121f 0%, #241f33 24%, #5e4236 47%, #c2824f 62%, #6b4632 76%, #1a1410 100%);
+}
+
+/* ---------- Fondo transparente fuera del juego (se ve la escena) ---------- */
+html.epic-pre body,
+html.epic-pre #root { background: transparent !important; }
+html.epic-pre .viewport-stage,
+html.epic-pre .viewport-box { background: transparent !important; }
+
+/* ---------- Capa de fondo: cielo, sol, escena 3D, rayos y niebla ---------- */
+#epic-fondo { position: fixed; inset: 0; z-index: -1; overflow: hidden; display: none; pointer-events: none; }
+html.epic-pre #epic-fondo { display: block; }
+#epic-fondo .epic-cielo { position: absolute; inset: 0; background: var(--epic-cielo); }
+#epic-fondo .epic-sol {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 38% 30% at 62% 60%, rgba(255, 196, 120, 0.55), rgba(255, 140, 60, 0.12) 55%, transparent 75%);
+  mix-blend-mode: screen; animation: epic-latir 9s ease-in-out infinite alternate;
+}
+#epic-fondo-3d { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 2.6s ease; }
+html.epic-fondo-listo #epic-fondo-3d { opacity: 1; }
+#epic-fondo .epic-rayos {
+  position: absolute; inset: -30%;
+  background: repeating-conic-gradient(from 200deg at 62% 38%, rgba(255, 210, 150, 0.10) 0deg 3deg, transparent 3deg 11deg);
+  mix-blend-mode: screen; filter: blur(14px); opacity: 0.55;
+  -webkit-mask-image: radial-gradient(ellipse at 62% 38%, #000 0%, transparent 62%);
+  mask-image: radial-gradient(ellipse at 62% 38%, #000 0%, transparent 62%);
+  animation: epic-girar 140s linear infinite;
+}
+#epic-fondo .epic-niebla {
+  position: absolute; left: -50%; width: 200%; height: 46%; bottom: -6%;
+  background:
+    radial-gradient(ellipse 22% 60% at 20% 60%, rgba(214, 180, 150, 0.30), transparent 70%),
+    radial-gradient(ellipse 26% 50% at 55% 70%, rgba(190, 160, 140, 0.26), transparent 70%),
+    radial-gradient(ellipse 20% 55% at 85% 55%, rgba(220, 190, 160, 0.24), transparent 70%);
+  filter: blur(8px); animation: epic-niebla 70s linear infinite;
+}
+#epic-fondo .epic-niebla.n2 { bottom: 18%; height: 30%; opacity: 0.55; animation-duration: 110s; animation-direction: reverse; }
+
+/* ---------- Capa de efectos encima: brasas, viñeta, grano ---------- */
+#epic-fx { position: fixed; inset: 0; z-index: 40; pointer-events: none; display: none; }
+html.epic-pre #epic-fx { display: block; }
+#epic-brasas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#epic-fx .epic-vineta {
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0%, transparent 13%, transparent 85%, rgba(0, 0, 0, 0.6) 100%),
+    radial-gradient(ellipse 75% 70% at 50% 50%, transparent 58%, rgba(0, 0, 0, 0.55) 100%);
+}
+#epic-fx .epic-grano {
+  position: absolute; inset: -50%; opacity: 0.07; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  animation: epic-grano 0.9s steps(5) infinite;
+}
+html.epic-movil #epic-fx .epic-grano { display: none; }
+
+/* ---------- Animaciones ---------- */
+@keyframes epic-latir { from { opacity: 0.75; } to { opacity: 1; } }
+@keyframes epic-girar { to { transform: rotate(360deg); } }
+@keyframes epic-niebla { from { transform: translateX(0); } to { transform: translateX(25%); } }
+@keyframes epic-grano { 0% { transform: translate(0, 0); } 20% { transform: translate(-6%, 4%); } 40% { transform: translate(5%, -3%); } 60% { transform: translate(-3%, -6%); } 80% { transform: translate(6%, 5%); } }
+@keyframes epic-brillo { from { background-position: 0% 50%; } to { background-position: 250% 50%; } }
+@keyframes epic-barrido { 0%, 55% { left: -70%; } 85%, 100% { left: 130%; } }
+@keyframes epic-ken { from { transform: scale(1.04) translate(0, 0); } to { transform: scale(1.14) translate(-2.5%, -1.5%); } }
+@keyframes epic-entrar { from { opacity: 0; transform: translateY(22px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes epic-entrar-izq { from { opacity: 0; transform: translateX(-40px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes epic-chispa { 0%, 100% { opacity: 0.65; transform: scale(0.9); } 50% { opacity: 1; transform: scale(1.25); } }
+
+/* ---------- Tipografía y controles comunes (fuera del juego) ---------- */
+html.epic-pre .center-screen { color: var(--epic-tinta); }
+html.epic-pre .center-screen .k-input,
+html.epic-pre .center-screen .k-select {
+  background: rgba(0, 0, 0, 0.40) !important;
+  border: 1px solid var(--epic-linea) !important;
+  border-radius: 3px !important;
+  color: var(--epic-tinta) !important;
+  transition: border-color 0.25s, box-shadow 0.25s, background 0.25s;
+}
+html.epic-pre .center-screen .k-input::placeholder { color: rgba(230, 214, 178, 0.45); letter-spacing: 0.04em; }
+html.epic-pre .center-screen .k-input:focus,
+html.epic-pre .center-screen .k-select:focus {
+  border-color: var(--epic-oro) !important;
+  background: rgba(10, 8, 6, 0.55) !important;
+  box-shadow: 0 0 0 3px rgba(233, 199, 123, 0.12), 0 0 22px rgba(233, 199, 123, 0.20);
+}
+html.epic-pre .center-screen .k-btn {
+  background: rgba(16, 12, 10, 0.58);
+  border: 1px solid rgba(233, 199, 123, 0.38);
+  border-radius: 3px;
+  color: #ecd9a8;
+  font-family: "Cinzel", serif;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: border-color 0.25s, color 0.25s, box-shadow 0.25s, transform 0.15s, filter 0.25s;
+}
+html.epic-pre .center-screen .k-btn:hover:not(:disabled) {
+  border-color: var(--epic-oro); color: var(--epic-oro-claro);
+  box-shadow: 0 0 20px rgba(233, 199, 123, 0.26), inset 0 0 14px rgba(233, 199, 123, 0.10);
+}
+html.epic-pre .center-screen .k-btn:active:not(:disabled) { transform: translateY(1px) scale(0.99); }
+html.epic-pre .center-screen .k-btn[data-variant="primary"] {
+  position: relative; overflow: hidden;
+  background: linear-gradient(180deg, #f6dc98 0%, #d8a852 46%, #a8722a 100%);
+  border-color: #f7e3a8;
+  color: #2a1906;
+  text-shadow: 0 1px 0 rgba(255, 240, 200, 0.55);
+  box-shadow: 0 8px 26px rgba(196, 132, 44, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -2px 6px rgba(90, 50, 10, 0.35);
+}
+html.epic-pre .center-screen .k-btn[data-variant="primary"]::after {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 45%; left: -70%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+  transform: skewX(-20deg); animation: epic-barrido 4.2s ease-in-out infinite; pointer-events: none;
+}
+html.epic-pre .center-screen .k-btn[data-variant="primary"]:hover:not(:disabled) {
+  color: #1d1004; filter: brightness(1.08);
+  box-shadow: 0 10px 34px rgba(230, 160, 60, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+html.epic-pre .center-screen .k-btn[data-variant="primary"]:disabled { filter: grayscale(0.45) brightness(0.8); opacity: 0.6; }
+html.epic-pre .center-screen .k-btn[data-variant="primary"]:disabled::after { display: none; }
+html.epic-pre .center-screen .k-btn[data-variant="danger"] { border-color: rgba(214, 86, 70, 0.55); color: #f2b7ab; }
+html.epic-pre .center-screen .k-btn[data-variant="danger"]:hover:not(:disabled) { border-color: #ff8a74; color: #ffd2c8; box-shadow: 0 0 20px rgba(255, 100, 80, 0.25); }
+html.epic-pre .center-screen .meta { color: var(--epic-tenue); }
+html.epic-pre .center-screen .error { color: #ff9c86; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8); }
+html.epic-pre .center-screen a.meta { color: rgba(233, 199, 123, 0.8); text-decoration: none; letter-spacing: 0.06em; }
+html.epic-pre .center-screen a.meta:hover { color: var(--epic-oro-claro); }
+html.epic-pre .center-screen input[type="checkbox"] { accent-color: #d8a852; }
+
+/* Botón de ajustes de la esquina */
+html.epic-pre .corner-gear {
+  border-radius: 50% !important; background: rgba(12, 9, 7, 0.55) !important;
+  border: 1px solid var(--epic-linea) !important; color: var(--epic-oro) !important;
+  box-shadow: 0 0 16px rgba(0, 0, 0, 0.5); z-index: 45 !important;
+}
+
+/* ---------- Marco de cristal con esquinas doradas ---------- */
+html.epic-p-login .center-screen > .panel,
+html.epic-p-raza .center-screen > .panel {
+  border-image: none !important;
+  border: 1px solid var(--epic-linea) !important;
+  border-radius: 4px !important;
+  background: var(--epic-cristal) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(1.15);
+  backdrop-filter: blur(12px) saturate(1.15);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 230, 170, 0.12) !important;
+  position: relative;
+  animation: epic-entrar 1.1s cubic-bezier(.2, .7, .2, 1) 0.15s both;
+}
+html.epic-p-login .center-screen > .panel::before,
+html.epic-p-raza .center-screen > .panel::before,
+html.epic-p-sel .char-select-left::before,
+html.epic-p-crear .char-select-left::before {
+  content: ""; position: absolute; inset: -7px; pointer-events: none;
+  background:
+    linear-gradient(var(--epic-oro), var(--epic-oro)) top left / 30px 2px no-repeat,
+    linear-gradient(var(--epic-oro), var(--epic-oro)) top left / 2px 30px no-repeat,
+    linear-gradient(var(--epic-oro), var(--epic-oro)) top right / 30px 2px no-repeat,
+    linear-gradient(var(--epic-oro), var(--epic-oro)) top right / 2px 30px no-repeat,
+    linear-gradient(var(--epic-oro), var(--epic-oro)) bottom left / 30px 2px no-repeat,
+    linear-gradient(var(--epic-oro), var(--epic-oro)) bottom left / 2px 30px no-repeat,
+    linear-gradient(var(--epic-oro), var(--epic-oro)) bottom right / 30px 2px no-repeat,
+    linear-gradient(var(--epic-oro), var(--epic-oro)) bottom right / 2px 30px no-repeat;
+  filter: drop-shadow(0 0 6px rgba(233, 199, 123, 0.55));
+}
+
+/* ---------- LOGIN ---------- */
+html.epic-p-login:not(.epic-movil) .center-screen > .panel { width: 430px; padding: 34px 38px 30px; }
+html.epic-p-login .center-screen h1 {
+  width: min-content; margin: 0 auto 4px !important; text-align: center;
+  font-family: "Cinzel Decorative", "Cinzel", serif !important; font-weight: 900 !important;
+  font-size: 66px; line-height: 0.95 !important; letter-spacing: 0.05em;
+  background: var(--epic-metal); background-size: 250% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent !important;
+  filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 22px rgba(255, 170, 70, 0.28));
+  animation: epic-brillo 7s linear infinite;
+}
+html.epic-p-login .center-screen h1::after {
+  content: ""; display: block; height: 14px; margin: 10px auto 0; width: 120%; margin-left: -10%;
+  background:
+    linear-gradient(90deg, transparent, var(--epic-oro) 30%, var(--epic-oro) 70%, transparent) center / 100% 1px no-repeat,
+    linear-gradient(45deg, transparent 42%, var(--epic-oro) 43% 57%, transparent 58%) center / 12px 12px no-repeat;
+}
+html.epic-p-login .center-screen .sub {
+  text-align: center; font-family: "Cinzel", serif; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.42em; color: rgba(240, 220, 172, 0.82) !important;
+  font-size: 13px; margin-bottom: 10px !important;
+}
+html.epic-movil.epic-p-login .center-screen h1 { font-size: 108px !important; }
+html.epic-movil.epic-p-login .center-screen .sub { font-size: 22px !important; }
+/* En el móvil el panel ocupa toda la pantalla: se oscurece solo detrás de los campos */
+html.epic-movil.epic-p-login .center-screen > .panel {
+  background: linear-gradient(90deg, rgba(6, 5, 4, 0.10) 0%, rgba(6, 5, 4, 0.18) 34%, rgba(8, 6, 5, 0.66) 46%, rgba(8, 6, 5, 0.74) 100%) !important;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  border: 0 !important; box-shadow: none !important;
+}
+html.epic-movil.epic-p-login .center-screen > .panel::before { display: none; }
+html.epic-movil.epic-p-login .center-screen > .panel > form.panel-col { animation: epic-entrar 1.1s cubic-bezier(.2, .7, .2, 1) 0.15s both; }
+
+/* ---------- RAZA ---------- */
+html.epic-p-raza .center-screen h1, html.epic-p-raza .center-screen h2 {
+  font-family: "Cinzel", serif; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--epic-oro-claro); text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8), 0 0 18px rgba(233, 170, 80, 0.3);
+}
+html.epic-pre .race-tile {
+  background: linear-gradient(180deg, rgba(34, 27, 20, 0.72), rgba(10, 8, 7, 0.82)) !important;
+  border: 1px solid var(--epic-linea) !important; border-radius: 4px !important;
+  transition: transform 0.3s cubic-bezier(.2, .7, .2, 1), box-shadow 0.3s, border-color 0.3s !important;
+}
+html.epic-pre .race-tile:hover:not(:disabled) {
+  transform: translateY(-8px); border-color: var(--epic-oro) !important;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.6), 0 0 34px rgba(233, 170, 80, 0.28);
+}
+html.epic-pre .race-tile-label { font-family: "Cinzel", serif; font-weight: 700; letter-spacing: 0.12em; color: var(--epic-oro-claro); }
+
+/* ---------- SELECCIÓN y CREACIÓN: la escena del juego en vivo detrás ---------- */
+html.epic-p-sel .center-screen > .panel,
+html.epic-p-crear .center-screen > .panel {
+  border-image: none !important; border: 0 !important; background: none !important;
+  box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+html.epic-p-sel:not(.epic-movil) .center-screen,
+html.epic-p-crear:not(.epic-movil) .center-screen { place-items: center start; padding-left: 5%; }
+html.epic-pre .char-select-right { zoom: 1 !important; position: static; }
+html.epic-pre .char-preview {
+  position: fixed !important; inset: 0 !important; width: auto !important; height: auto !important;
+  z-index: 0; overflow: hidden; background: var(--epic-cielo);
+}
+html.epic-pre .char-preview::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse 40% 30% at 64% 56%, rgba(255, 196, 120, 0.45), transparent 70%);
+  mix-blend-mode: screen;
+}
+html.epic-pre .char-preview::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, rgba(4, 3, 2, 0.70) 0%, rgba(4, 3, 2, 0.25) 38%, transparent 55%),
+              linear-gradient(0deg, rgba(4, 3, 2, 0.55) 0%, transparent 22%);
+}
+html.epic-pre .char-preview canvas.epic-lienzo {
+  position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; outline: none;
+}
+html.epic-pre .char-preview-loading {
+  position: absolute; left: 62%; top: 50%; transform: translate(-50%, -50%); z-index: 2;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  font-family: "Cinzel", serif; letter-spacing: 0.2em; text-transform: uppercase;
+}
+html.epic-pre .char-select-left {
+  position: relative; z-index: 2;
+  background: var(--epic-cristal);
+  -webkit-backdrop-filter: blur(10px) saturate(1.15); backdrop-filter: blur(10px) saturate(1.15);
+  border: 1px solid var(--epic-linea); border-radius: 4px;
+  padding: 26px 26px 22px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 230, 170, 0.10);
+  animation: epic-entrar-izq 1s cubic-bezier(.2, .7, .2, 1) 0.1s both;
+}
+html.epic-pre .char-select-left h1, html.epic-pre .char-select-left h2, html.epic-pre .char-select-left h3 {
+  font-family: "Cinzel", serif; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--epic-oro-claro); text-shadow: 0 0 16px rgba(233, 170, 80, 0.3);
+}
+/* Nombre del personaje: rótulo de cine abajo a la derecha */
+html.epic-pre .char-select-right > .meta {
+  position: fixed; right: 5%; bottom: 8%; z-index: 3; text-align: right;
+  font-family: "Cinzel Decorative", "Cinzel", serif !important; font-weight: 900; font-size: 46px !important;
+  letter-spacing: 0.06em; line-height: 1.05;
+  background: var(--epic-metal); background-size: 250% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent !important;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 20px rgba(255, 170, 70, 0.3));
+  animation: epic-brillo 8s linear infinite;
+}
+html.epic-movil .char-select-right > .meta { font-size: 64px !important; right: 4%; bottom: 7%; }
+
+/* Tarjetas de personaje */
+html.epic-pre .char-card {
+  background: rgba(12, 10, 8, 0.55) !important;
+  border: 1px solid rgba(233, 199, 123, 0.16) !important; border-left: 3px solid transparent !important;
+  border-radius: 3px !important;
+  transition: background 0.25s, border-color 0.25s, box-shadow 0.25s, transform 0.2s;
+}
+html.epic-pre .char-card:hover { background: rgba(40, 30, 20, 0.6) !important; transform: translateX(3px); }
+html.epic-pre .char-card[data-selected] {
+  border-color: rgba(233, 199, 123, 0.55) !important; border-left-color: var(--epic-oro) !important;
+  background: linear-gradient(90deg, rgba(233, 199, 123, 0.22), rgba(12, 10, 8, 0.5)) !important;
+  box-shadow: 0 0 26px rgba(233, 170, 80, 0.18), inset 0 0 18px rgba(233, 199, 123, 0.08);
+}
+html.epic-pre .char-card .name { font-family: "Cinzel", serif; font-weight: 700; color: #f6e7c1; letter-spacing: 0.06em; }
+html.epic-pre .char-card .meta { color: var(--epic-tenue) !important; }
+
+/* Creación: selectores con flechas */
+html.epic-pre .arrow-selector-label { font-family: "Cinzel", serif; letter-spacing: 0.14em; text-transform: uppercase; color: var(--epic-tenue) !important; }
+html.epic-pre .arrow-selector-control, html.epic-pre .gender-toggle {
+  background: rgba(0, 0, 0, 0.34); border: 1px solid var(--epic-linea); border-radius: 3px;
+}
+html.epic-pre .arrow-selector-value { font-family: "Cinzel", serif; font-weight: 700; color: var(--epic-oro-claro); letter-spacing: 0.06em; }
+html.epic-pre .race-chosen-name { font-family: "Cinzel", serif; font-weight: 800; letter-spacing: 0.12em; color: var(--epic-oro-claro); }
+
+/* ---------- PANTALLA DE CARGA cinematográfica ---------- */
+html.epic .loading-screen { background: #050507 !important; overflow: hidden; }
+html.epic .loading-screen::before {
+  content: ""; position: absolute; inset: -6%;
+  background: var(--epic-portada, none) center / cover no-repeat, var(--epic-cielo);
+  filter: brightness(0.6) saturate(1.1);
+  animation: epic-ken 28s ease-in-out infinite alternate;
+}
+html.epic .loading-screen::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.75) 0%, transparent 18%, transparent 55%, rgba(0, 0, 0, 0.85) 100%),
+    radial-gradient(ellipse 70% 60% at 50% 45%, transparent 40%, rgba(0, 0, 0, 0.6) 100%);
+}
+html.epic .loading-inner,
+html.epic.son-movil .loading-inner {
+  zoom: 1 !important; position: absolute; inset: 0; width: auto !important; z-index: 2;
+  justify-content: flex-end !important; padding-bottom: 8%; gap: 16px !important;
+}
+html.epic .loading-inner::before {
+  content: "EPIC ROAD"; position: absolute; left: 0; right: 0; top: 27%; text-align: center;
+  font-family: "Cinzel Decorative", "Cinzel", serif; font-weight: 900; font-size: 112px; letter-spacing: 0.06em; line-height: 1;
+  background: var(--epic-metal); background-size: 250% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 5px 3px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 34px rgba(255, 170, 70, 0.32));
+  animation: epic-brillo 6s linear infinite;
+}
+html.epic .loading-inner::after {
+  content: "FORJA TU LEYENDA"; position: absolute; left: 0; right: 0; top: calc(27% + 134px); text-align: center;
+  font-family: "Cinzel", serif; font-weight: 600; font-size: 17px; letter-spacing: 0.6em; color: rgba(240, 222, 178, 0.85);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+}
+html.epic .loading-label {
+  font-family: "Cinzel", serif !important; font-weight: 700; font-size: 15px !important; letter-spacing: 0.38em !important;
+  text-transform: uppercase; color: #f0dcaa !important;
+}
+html.epic .loading-sub { font-size: 13px !important; letter-spacing: 0.08em; color: rgba(236, 220, 182, 0.6) !important; }
+html.epic .loading-inner > .loading-bar {
+  width: 540px !important; max-width: 64%; height: 3px !important; border: 0 !important; border-radius: 3px !important;
+  background: rgba(255, 255, 255, 0.10) !important; overflow: visible !important;
+  box-shadow: 0 0 0 1px rgba(233, 199, 123, 0.12);
+}
+html.epic .loading-inner > .loading-bar .loading-bar-fill {
+  position: relative; border-radius: 3px !important;
+  background: linear-gradient(90deg, rgba(168, 114, 42, 0.4), #e9c77b 70%, #fff6d6) !important;
+  box-shadow: 0 0 12px rgba(255, 190, 90, 0.65);
+}
+html.epic .loading-inner > .loading-bar .loading-bar-fill::after {
+  content: ""; position: absolute; right: -8px; top: 50%; width: 18px; height: 18px; margin-top: -9px; border-radius: 50%;
+  background: radial-gradient(circle, #fff 0%, rgba(255, 214, 140, 0.9) 25%, rgba(255, 150, 50, 0) 70%);
+  animation: epic-chispa 1.2s ease-in-out infinite;
+}
+html.epic.son-movil .loading-inner::before { font-size: 150px; }
+html.epic.son-movil .loading-inner::after { font-size: 24px; top: calc(27% + 178px); }
+html.epic.son-movil .loading-label { font-size: 24px !important; }
+html.epic.son-movil .loading-sub { font-size: 20px !important; }
+html.epic.son-movil .loading-inner > .loading-bar { width: 760px !important; height: 5px !important; }
+
+/* ---------- INTRO (una vez al abrir) ---------- */
+#epic-intro {
+  position: fixed; inset: 0; z-index: 60; overflow: hidden; cursor: pointer;
+  background: radial-gradient(ellipse 60% 50% at 50% 50%, #241a12 0%, #070605 70%, #000 100%);
+  display: flex; align-items: center; justify-content: center;
+  transition: opacity 1s ease, transform 1.1s ease, filter 1s ease;
+}
+#epic-intro.fuera { opacity: 0; transform: scale(1.06); filter: blur(4px); pointer-events: none; }
+#epic-intro .franja { position: absolute; left: 0; right: 0; height: 11vh; background: #000; z-index: 3; }
+#epic-intro .franja.arriba { top: 0; animation: epic-franja-a 1.4s cubic-bezier(.6, 0, .2, 1) both; }
+#epic-intro .franja.abajo { bottom: 0; animation: epic-franja-b 1.4s cubic-bezier(.6, 0, .2, 1) both; }
+@keyframes epic-franja-a { from { transform: translateY(-100%); } }
+@keyframes epic-franja-b { from { transform: translateY(100%); } }
+#epic-intro .bloque { position: relative; z-index: 2; text-align: center; padding: 0 4vw; }
+#epic-intro .pre {
+  font-family: "Cinzel", serif; font-weight: 600; font-size: clamp(10px, 1.3vw, 16px); letter-spacing: 0.55em;
+  color: rgba(233, 205, 150, 0.75); opacity: 0; animation: epic-aparecer 1.4s ease 0.4s forwards;
+}
+#epic-intro .titulo {
+  margin: 0.25em 0 0; font-family: "Cinzel Decorative", "Cinzel", serif; font-weight: 900;
+  font-size: clamp(54px, 11vw, 190px); line-height: 1; letter-spacing: 0.05em; white-space: nowrap;
+  filter: drop-shadow(0 6px 4px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 40px rgba(255, 160, 60, 0.35));
+}
+#epic-intro .titulo span {
+  display: inline-block; opacity: 0;
+  background: var(--epic-metal); background-size: 900% 100%; background-position: calc(var(--i) * 12.5%) 50%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: epic-letra 1.3s cubic-bezier(.2, .7, .2, 1) calc(0.7s + var(--i) * 0.09s) forwards;
+}
+#epic-intro .titulo span.esp { width: 0.35em; }
+@keyframes epic-letra { from { opacity: 0; transform: translateY(0.18em) scale(1.25); filter: blur(14px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes epic-aparecer { to { opacity: 1; } }
+#epic-intro .linea {
+  height: 1px; width: 0; margin: 0.9em auto 0; max-width: 60vw;
+  background: linear-gradient(90deg, transparent, var(--epic-oro), transparent);
+  box-shadow: 0 0 12px rgba(255, 190, 90, 0.8); animation: epic-linea 1.6s cubic-bezier(.2, .7, .2, 1) 1.7s forwards;
+}
+@keyframes epic-linea { to { width: 46vw; } }
+#epic-intro .lema {
+  margin-top: 0.9em; font-family: "Cinzel", serif; font-weight: 600; font-size: clamp(12px, 1.7vw, 22px); letter-spacing: 0.7em;
+  text-transform: uppercase; color: rgba(240, 222, 178, 0.9); opacity: 0; animation: epic-aparecer 1.6s ease 2.4s forwards;
+}
+#epic-intro .destello {
+  position: absolute; left: 50%; top: 50%; width: 140vw; height: 2px; margin-left: -70vw; z-index: 1;
+  background: linear-gradient(90deg, transparent, rgba(255, 220, 160, 0.0) 20%, rgba(255, 236, 200, 0.95) 50%, rgba(255, 220, 160, 0) 80%, transparent);
+  box-shadow: 0 0 30px 6px rgba(255, 180, 80, 0.45);
+  opacity: 0; transform: scaleX(0.1); animation: epic-destello 2.2s ease-out 1.2s forwards;
+}
+@keyframes epic-destello { 0% { opacity: 0; transform: scaleX(0.1); } 25% { opacity: 1; } 100% { opacity: 0; transform: scaleX(1.2); } }
+#epic-intro .saltar {
+  position: absolute; bottom: calc(11vh + 18px); left: 0; right: 0; text-align: center; z-index: 4;
+  font-family: "Cinzel", serif; font-size: 12px; letter-spacing: 0.35em; text-transform: uppercase;
+  color: rgba(233, 205, 150, 0.5); opacity: 0; animation: epic-aparecer 1s ease 2.8s forwards;
+}
+
+/* ======================================================================== */
+/* SELECCIÓN DE PERSONAJE SIN PANEL (2026-12-15)                             */
+/*  Lista de personajes a la izquierda, sin marco. Al tocar uno, la cámara   */
+/*  se acerca y aparecen a la derecha su nombre, JUGAR y BORRAR.             */
+/*  Crear personaje abajo a la izquierda; Salir arriba a la derecha.         */
+/* ======================================================================== */
+html.epic-p-sel .center-screen > .char-select-panel {
+  position: absolute !important; inset: 0 !important; display: block !important;
+  width: auto !important; height: auto !important; padding: 0 !important;
+  background: none !important; border: 0 !important; box-shadow: none !important;
+}
+html.epic-p-sel .center-screen .char-select-left {
+  display: contents !important;
+}
+html.epic-p-sel .center-screen .char-select-left::before { display: none !important; }
+html.epic-p-sel .char-select-right { zoom: 1 !important; }
+
+/* Título pequeño arriba a la izquierda */
+html.epic-p-sel .char-select-left > h1 {
+  position: absolute; left: 4%; top: 5%; margin: 0 !important; z-index: 3;
+  font-size: 30px !important; letter-spacing: .22em !important;
+}
+html.epic-p-sel .char-select-left > .sub { display: none !important; }
+
+/* Todos los personajes: columna a la izquierda */
+html.epic-p-sel .char-select-left > .char-list {
+  position: absolute; left: 4%; top: 16%; bottom: 22%; width: min(360px, 34%); z-index: 3;
+  display: flex !important; flex-direction: column; gap: 12px;
+  max-height: none !important; overflow-y: auto; margin: 0 !important;
+}
+html.epic-p-sel .char-card {
+  min-height: 70px !important; flex: none; padding: 0 20px !important;
+  display: flex !important; flex-direction: column; align-items: flex-start !important; justify-content: center; gap: 2px;
+  background: linear-gradient(90deg, rgba(8, 6, 4, 0.62), rgba(8, 6, 4, 0.18)) !important;
+  border: 0 !important; border-left: 3px solid rgba(233, 199, 123, 0.25) !important;
+  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+}
+html.epic-p-sel .char-card .name { font-size: 26px !important; }
+html.epic-p-sel .char-card .meta { font-size: 18px !important; }
+/* Sin elegir todavía, ninguna tarjeta se marca */
+html.epic-p-sel:not(.epic-elegido) .char-card[data-selected] {
+  background: linear-gradient(90deg, rgba(8, 6, 4, 0.62), rgba(8, 6, 4, 0.18)) !important;
+  border-left-color: rgba(233, 199, 123, 0.25) !important; box-shadow: none !important;
+}
+
+/* Crear personaje (1.er botón) y Salir (4.º) abajo a la izquierda, discretos */
+html.epic-p-sel .char-select-left > button.k-btn:nth-of-type(1),
+html.epic-p-sel .char-select-left > button.k-btn:nth-of-type(4) {
+  position: absolute; bottom: 5%; z-index: 3; margin: 0 !important;
+  min-height: 56px !important; height: 56px; padding: 0 18px !important;
+  font-size: 18px !important; letter-spacing: .12em;
+  background: rgba(8, 6, 4, 0.5) !important; border: 1px solid rgba(233, 199, 123, 0.35) !important;
+}
+html.epic-p-sel .char-select-left > button.k-btn:nth-of-type(1) { left: 4%; width: auto !important; }
+/* Salir: arriba a la derecha, junto al engranaje */
+html.epic-p-sel .char-select-left > button.k-btn:nth-of-type(4) { left: auto; right: 110px; top: 5%; bottom: auto; width: auto !important; }
+
+/* JUGAR (2.º) y BORRAR (3.º): a la derecha, solo al elegir un personaje */
+html.epic-p-sel .char-select-left > button.k-btn:nth-of-type(2),
+html.epic-p-sel .char-select-left > button.k-btn:nth-of-type(3) {
+  position: absolute; right: 4%; z-index: 3; margin: 0 !important;
+  opacity: 0; pointer-events: none; transform: translateX(30px);
+  transition: opacity .45s ease .25s, transform .45s ease .25s;
+}
+html.epic-p-sel .char-select-left > button.k-btn:nth-of-type(2) {
+  bottom: 20%; width: 340px !important; min-height: 76px !important; font-size: 26px !important;
+}
+html.epic-p-sel .char-select-left > button.k-btn:nth-of-type(3) {
+  bottom: 7%; width: auto !important; padding: 0 22px !important; white-space: nowrap;
+  min-height: 52px !important; height: 52px; font-size: 17px !important;
+  background: rgba(40, 8, 8, 0.55) !important;
+}
+html.epic-p-sel.epic-elegido .char-select-left > button.k-btn:nth-of-type(2),
+html.epic-p-sel.epic-elegido .char-select-left > button.k-btn:nth-of-type(3) {
+  opacity: 1; pointer-events: auto; transform: none;
+}
+html.epic-p-sel .char-select-left > .error {
+  position: absolute; left: 50%; bottom: 3%; transform: translateX(-50%); z-index: 4; margin: 0 !important;
+}
+html.epic-p-sel .char-select-left > .error:empty { display: none; }
+
+/* Nombre grande: encima de JUGAR, solo al elegir */
+html.epic-p-sel .char-select-right > .meta {
+  right: 4% !important; bottom: 36% !important; left: auto !important;
+  opacity: 0; transition: opacity .6s ease .2s;
+}
+html.epic-p-sel.epic-elegido .char-select-right > .meta { opacity: 1; }
+/* Sombra lateral más suave: se ve más escena */
+html.epic-p-sel .char-preview::after {
+  background: linear-gradient(90deg, rgba(4, 3, 2, 0.55) 0%, rgba(4, 3, 2, 0.12) 34%, transparent 50%),
+              linear-gradient(0deg, rgba(4, 3, 2, 0.45) 0%, transparent 18%) !important;
+}
+
+/* Sin cuadro gris mientras carga el personaje (y sin barra de desplazamiento en la lista) */
+html.epic-pre .char-preview-loading { display: none !important; }
+html.epic-p-sel .char-select-left > .char-list { overflow-x: hidden; scrollbar-width: none; }
+html.epic-p-sel .char-select-left > .char-list::-webkit-scrollbar { display: none; }
+html.epic-p-sel .char-card:hover { transform: none !important; }
+
+/* ======================================================================== */
+/* CREACIÓN DE PERSONAJE SIN PANEL (2026-12-15)                              */
+/*  Controles a la izquierda sin marco; el personaje libre a la derecha.     */
+/* ======================================================================== */
+html.epic-p-crear .center-screen > .char-select-panel {
+  position: absolute !important; inset: 0 !important; display: block !important;
+  width: auto !important; height: auto !important; padding: 0 !important;
+  background: none !important; border: 0 !important; box-shadow: none !important;
+}
+html.epic-p-crear .center-screen .char-select-left { display: contents !important; }
+html.epic-p-crear .center-screen .char-select-left::before { display: none !important; }
+html.epic-p-crear .char-select-right { zoom: 1 !important; }
+html.epic-p-crear .char-select-left > * { position: absolute; z-index: 3; margin: 0 !important; }
+html.epic-p-crear .char-select-left > h1 {
+  left: 4%; top: 5%; font-size: 30px !important; letter-spacing: .22em !important; white-space: nowrap;
+}
+html.epic-p-crear .char-select-left > .sub { display: none !important; }
+html.epic-p-crear .char-select-left > .race-chosen {
+  left: 4%; top: 15%; width: min(560px, 40%); display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+html.epic-p-crear .char-select-left > .race-chosen .k-btn {
+  min-height: 56px !important; font-size: 18px !important; padding: 0 18px !important;
+  background: rgba(8, 6, 4, 0.5) !important; border: 1px solid rgba(233, 199, 123, 0.35) !important;
+}
+html.epic-p-crear .char-select-left > .creation-selectors {
+  left: 4%; top: 29%; width: min(560px, 40%);
+  display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px;
+}
+html.epic-p-crear .creation-selectors .arrow-selector { min-width: 0; }
+html.epic-p-crear .arrow-selector-value { flex: 1; text-align: center; }
+html.epic-p-crear .arrow-selector-label { font-size: 18px !important; }
+html.epic-p-crear .arrow-selector-control,
+html.epic-p-crear .gender-toggle { min-height: 64px !important; background: rgba(8, 6, 4, 0.45) !important; }
+html.epic-p-crear .center-screen .k-btn.arrow-btn { width: 64px !important; height: 64px !important; font-size: 34px !important; }
+html.epic-p-crear .gender-btn { min-height: 64px !important; font-size: 20px !important; }
+html.epic-p-crear .arrow-selector-value { font-size: 20px !important; line-height: 1.1; }
+/* Nombre y CREAR: abajo a la izquierda */
+html.epic-p-crear .char-select-left > .row {
+  left: 4%; bottom: 6%; width: min(560px, 40%); display: flex; gap: 12px;
+}
+html.epic-p-crear .char-select-left > .row > .k-input {
+  flex: 1; min-height: 68px !important; font-size: 22px !important;
+  background: rgba(8, 6, 4, 0.55) !important;
+}
+html.epic-p-crear .char-select-left > .row > .k-btn {
+  min-height: 68px !important; font-size: 22px !important; padding: 0 26px !important;
+  background: linear-gradient(180deg, #f1d58a, #b98a3e) !important; color: #2a1a06 !important;
+  border: 0 !important; text-shadow: none !important;
+}
+html.epic-p-crear .char-select-left > .row > .k-btn:disabled { filter: grayscale(.6) brightness(.7); }
+html.epic-p-crear .char-select-left > .error { left: 4%; bottom: 20%; width: 40%; }
+html.epic-p-crear .char-select-left > .error:empty { display: none; }
+/* Sombra a la izquierda para leer los controles; el resto, escena limpia */
+html.epic-p-crear .char-preview::after {
+  background: linear-gradient(90deg, rgba(4, 3, 2, 0.62) 0%, rgba(4, 3, 2, 0.2) 40%, transparent 55%),
+              linear-gradient(0deg, rgba(4, 3, 2, 0.45) 0%, transparent 18%) !important;
+}
+
+/* ======================================================================== */
+/* PANTALLA DE CARGA CON TU IMAGEN (2026-12-15)                              */
+/*  movil/mis-imagenes/carga-<mapa>.jpg · plantilla 2400 x 1080              */
+/*  Sin luces que suben en ninguna pantalla de carga.                        */
+/* ======================================================================== */
+html.epic-cargando #epic-fx #epic-brasas { display: none; }
+html.epic-cargando .son-ocultar { display: none !important; }
+html.epic.epic-carga-imagen .loading-screen::before {
+  inset: 0; filter: none; animation: none;
+  background: #000 var(--epic-carga) center / cover no-repeat;
+}
+/* Solo una sombra suave abajo, para leer la barra */
+html.epic.epic-carga-imagen .loading-screen::after {
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.7) 0%, transparent 22%);
+}
+/* Tu imagen ya trae el título: se quitan los textos del juego */
+html.epic.epic-carga-imagen .loading-inner::before,
+html.epic.epic-carga-imagen .loading-inner::after,
+html.epic.epic-carga-imagen .loading-label { display: none !important; }
+html.epic.epic-carga-imagen .loading-inner { padding-bottom: 4%; gap: 10px !important; }

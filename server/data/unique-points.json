@@ -1,0 +1,11 @@
+{
+ "$not": "sistem_dirilis-unique.js tarafindan yazilir - unique puan panosu",
+ "rows": [
+  {
+   "charId": "10",
+   "name": "Angeliitox",
+   "level": 34,
+   "points": 20
+  }
+ ]
+}

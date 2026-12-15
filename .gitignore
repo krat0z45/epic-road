@@ -1,0 +1,42 @@
+# ---- Epic Road: lo que NO se sube a GitHub ----
+
+# Contraseñas y datos privados (cada uno tiene los suyos)
+server/config.json
+mobile/
+*.keystore
+*.jks
+.env
+.claude/settings.local.json
+
+# Respaldos de bases de datos (grandes y con cuentas de jugadores)
+*.bak
+*.bak-*
+server/data/*.bak*
+
+# Se generan solos
+node_modules/
+loglar/
+*.log
+client/**/*.br
+client/**/*.gz
+client/**/*.br.meta
+client/**/*.gz.meta
+
+# Compilación de Android (se vuelve a crear al compilar)
+apk/android/app/build/
+apk/android/app/paquete/
+apk/android/build/
+apk/android/.gradle/
+apk/android/local.properties
+apk/android/app/src/main/assets/public/
+apk/build.log
+*.apk
+
+# Copias a mano de antes de Git (el historial de Git las sustituye)
+respaldo-movil/
+_actualizador/
+
+# Basura del sistema
+Thumbs.db
+desktop.ini
+.DS_Store

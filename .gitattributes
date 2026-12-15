@@ -1,0 +1,15 @@
+# Archivos binarios: Git no intenta juntarlos línea por línea
+*.glb binary
+*.ktx2 binary
+*.bin binary
+*.png binary
+*.jpg binary
+*.webp binary
+*.mp3 binary
+*.ogg binary
+*.wav binary
+*.ico binary
+*.ttf binary
+*.woff2 binary
+# Scripts de Windows con saltos de línea de Windows
+*.bat text eol=crlf

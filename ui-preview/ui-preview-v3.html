@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vista previa UI v3 · HUD mínimo y semitransparente</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;600;700&family=Cinzel:wght@600;700&family=Alegreya+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* ================= PÁGINA ================= */
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0b0d12;color:#e9ecf2;font:15px/1.45 system-ui,sans-serif}
+button{font:inherit;color:inherit}
+.app{display:grid;grid-template-rows:auto 1fr;height:100%}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:12px 16px;border-bottom:1px solid #222734;background:#10131a}
+.toolbar h1{font-size:16px;margin:0 8px 0 0;font-weight:700}
+.seg{display:inline-flex;background:#191d27;border:1px solid #262b38;border-radius:12px;padding:3px;gap:3px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;padding:9px 14px;border-radius:9px;cursor:pointer;color:#9aa3b5;font-weight:600;min-height:40px}
+.seg button[aria-pressed=true]{background:#2a3142;color:#fff}
+.chk{display:inline-flex;align-items:center;gap:8px;color:#b8c0cf;cursor:pointer;min-height:40px}
+.chk input{width:18px;height:18px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 350px;min-height:0}
+.stage{position:relative;min-height:0;min-width:0;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:20px}
+.side{border-left:1px solid #222734;background:#10131a;overflow:auto;padding:18px}
+.side h2{margin:0 0 4px;font-size:20px}.side .tag{color:#8b93a6;margin:0 0 14px}
+.side h3{font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:#7d8699;margin:18px 0 8px}
+.side ul{margin:0;padding-left:18px;color:#c9cfdb}.side li{margin:4px 0}
+.meter{display:flex;align-items:baseline;gap:8px;background:#151a24;border:1px solid #263047;border-radius:12px;padding:12px 14px}
+.meter b{font-size:32px;line-height:1;color:#7dffb0}.meter span{color:#9aa3b5;font-size:13px}
+@media (max-width:900px){.main{grid-template-columns:minmax(0,1fr)}.side{border-left:0;border-top:1px solid #222734}.stage{height:70vh}}
+.device{position:relative;flex:none;width:max-content;border-radius:44px;padding:12px;background:#1b1f29;box-shadow:0 0 0 2px #2b3040,0 30px 80px #000a}
+.device.desk{border-radius:14px;padding:10px}
+.screen{position:relative;width:var(--w);height:var(--h);border-radius:34px;overflow:hidden;background:#000}
+.desk .screen{border-radius:6px}
+.device.land .screen::after,.device.port .screen::after{content:"";position:absolute;z-index:60;background:#000;pointer-events:none}
+.device.land .screen::after{left:0;top:50%;width:30px;height:160px;transform:translateY(-50%);border-radius:0 22px 22px 0}
+.device.port .screen::after{top:0;left:50%;width:160px;height:32px;transform:translateX(-50%);border-radius:0 0 22px 22px}
+.compare{display:flex;gap:28px;flex-wrap:wrap;justify-content:center;align-items:flex-start;max-width:100%}
+.compare figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:10px}
+.compare figcaption{font-weight:700;color:#c9cfdb}
+.wrap{position:relative}
+#fullBar{display:none;position:fixed;z-index:999;left:50%;top:44%;transform:translateX(-50%);gap:6px;padding:5px;border-radius:24px;background:#000b;opacity:.85}
+.full #fullBar{display:flex}.full:has(.menu-open) #fullBar{display:none}
+#fullBar button{height:40px;min-width:44px;padding:0 12px;border-radius:20px;border:0;background:#ffffff1a;color:#fff;font-weight:700;cursor:pointer}
+#fullBar button.on{background:#fff;color:#000}
+.full .toolbar,.full .side{display:none}.full .app{grid-template-rows:1fr}.full .main{grid-template-columns:1fr}.full .stage{padding:0}
+
+/* =====================================================================
+   ESCENA DE PRUEBA — terreno real de Jangan (client/assets/ground/baked)
+   ===================================================================== */
+.scene{position:absolute;inset:0;overflow:hidden;perspective:520px;perspective-origin:50% 22%;
+  background:radial-gradient(18% 9% at 22% 12%,#ffffffd0,#fff0 70%),radial-gradient(26% 10% at 30% 16%,#ffffffa0,#fff0 70%),radial-gradient(22% 8% at 72% 9%,#ffffffc0,#fff0 70%),radial-gradient(30% 9% at 80% 14%,#ffffff90,#fff0 70%),linear-gradient(#5f8fc4 0%,#9fc0de 30%,#dfe6e4 44%,#e9e1cc 47%)}
+.scene .cloud{position:absolute;width:260px;height:260px;background:url(../client/assets/sky/cloud1.png) center/contain no-repeat;opacity:.6;mix-blend-mode:screen}
+.scene .hills{position:absolute;left:-5%;right:-5%;top:28%;height:22%;background:linear-gradient(#7f97a8,#5b7486);opacity:.7;
+  clip-path:polygon(0 100%,0 60%,8% 35%,18% 55%,30% 20%,42% 50%,55% 25%,66% 48%,78% 18%,90% 45%,100% 30%,100% 100%)}
+.scene .plane{position:absolute;left:50%;top:46%;width:2304px;height:2304px;margin-left:-1152px;transform-origin:50% 0;transform:rotateX(74deg);
+  display:grid;grid-template-columns:repeat(3,768px);grid-template-rows:repeat(3,768px)}
+.scene .plane img{width:768px;height:768px;display:block}
+.scene .fog{position:absolute;left:0;right:0;top:42%;height:18%;background:linear-gradient(#e9e1cc,#e9e1cc00)}
+.scene .shade{position:absolute;inset:0;background:radial-gradient(140% 110% at 50% 45%,transparent 55%,#0006 100%)}
+.scene .hero{position:absolute;left:47%;top:56%;width:26px;height:64px}
+.scene .hero::before{content:"";position:absolute;left:3px;right:3px;top:0;height:20px;border-radius:50%;background:#2a1f1a}
+.scene .hero::after{content:"";position:absolute;left:0;right:0;top:16px;bottom:0;border-radius:12px 12px 6px 6px;background:linear-gradient(#a33b2a,#5a1d14)}
+.scene .shadow{position:absolute;left:calc(47% - 10px);top:calc(56% + 56px);width:46px;height:14px;border-radius:50%;background:#0006}
+.scene .mob{position:absolute;left:62%;top:50%;width:44px;height:34px;border-radius:50% 50% 40% 40%;background:linear-gradient(#4b6fa8,#22385e)}
+.scene .mob.sel::after{content:"";position:absolute;left:-12px;right:-12px;bottom:-12px;height:14px;border-radius:50%;border:2px solid #ff5b5b;box-shadow:0 0 10px #ff5b5b}
+.scene .nmp{position:absolute;left:62%;top:calc(50% - 22px);transform:translateX(-4px);font:700 12px/1 system-ui;color:#ffd5d5;text-shadow:0 1px 2px #000}
+
+/* =====================================================================
+   HUD COMÚN
+   Capa "sólida": retrato, nivel, HP/MP/XP, buffs y minimapa.
+   Capa "fantasma" (.g): todo lo demás, semitransparente.
+   ===================================================================== */
+.hud{position:relative;width:100%;height:100%;overflow:hidden;container-type:size;container-name:hud;color:#fff;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;
+  --sat:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--m:12px;--mm:112px;--ic2:#ffffff80}
+.device.land .hud{--sal:44px;--sar:20px;--sab:16px}
+.device.port .hud{--sat:44px;--sab:30px}
+.hud button{cursor:pointer;appearance:none;-webkit-appearance:none;border:0;margin:0;padding:0;background:none;color:inherit;font:inherit}
+.hud img{display:block;-webkit-user-drag:none}
+.safe{position:absolute;top:calc(var(--sat) + var(--m));right:calc(var(--sar) + var(--m));bottom:calc(var(--sab) + var(--m));left:calc(var(--sal) + var(--m));pointer-events:none}
+.safe>*{pointer-events:auto}
+.hud .g{opacity:var(--ghost);transition:opacity .45s}
+.hud.idle .g{opacity:var(--ghost-idle)}
+.hud .g.hot,.hud .g:active{opacity:.95;transition:opacity .05s}
+svg.ic{display:block;width:56%;height:56%}
+.sh{text-shadow:0 0 2px #000,0 1px 2px #000,0 0 6px #0008}
+
+/* --- Bloque vital (sólido) --- */
+.vit{position:absolute;left:0;top:0;display:flex;gap:10px;align-items:flex-start}
+.por{position:relative;width:62px;height:62px;flex:none}
+.por img{position:absolute;inset:4px;width:54px;height:54px;border-radius:50%;object-fit:cover}
+.por .ring{position:absolute;inset:0}
+.lvl{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);min-width:30px;height:20px;padding:0 6px;border-radius:10px;font:700 13px/20px var(--f-num);text-align:center}
+.bars{display:flex;flex-direction:column;gap:4px;width:196px;padding-top:1px}
+.nmr{display:flex;align-items:baseline;gap:8px;height:18px}
+.nm{font:700 15px/1 var(--f-name)}
+.bar{position:relative;height:16px;overflow:hidden}
+.bar .tr,.bar .fi{position:absolute;top:0;bottom:0;left:0}
+.bar .tr{background:#ffffffaa}
+.bar .fi::before{content:"";position:absolute;left:0;right:0;top:0;height:45%;background:linear-gradient(#ffffff66,#ffffff00)}
+.bar .fi::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-40%;background:linear-gradient(90deg,transparent,#ffffff40,transparent);animation:sheen 4.5s ease-in-out infinite}
+@keyframes sheen{0%,70%{left:-40%}100%{left:110%}}
+.bar .tk{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),#0000004d calc(10% - 1px) 10%)}
+.bar .tx{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:center;padding:0 8px;font:700 12px/1 var(--f-num)}
+.bar.mp{height:14px}.bar.mp .tx{font-size:11.5px}
+.xp{display:flex;align-items:center;gap:6px;height:14px}
+.xp .xb{flex:1;height:5px;border-radius:3px;background:#0009;box-shadow:0 0 0 1px #ffffff26;overflow:hidden}
+.xp .xb i{display:block;height:100%;width:63.4%}
+.xp span{font:700 12px/1 var(--f-num)}
+.buffs{display:flex;gap:5px;margin-top:3px}
+.bf{position:relative;width:26px;height:26px;border-radius:6px;overflow:hidden;box-shadow:0 0 0 1px #0009,0 2px 4px #0008}
+.bf img{width:100%;height:100%}
+.bf b{position:absolute;left:0;right:0;bottom:0;font:700 10px/11px var(--f-num);text-align:center;background:#000b}
+
+/* --- Minimapa (sólido) — textura real del terreno --- */
+.mm{position:absolute;top:0;right:0;width:var(--mm);text-align:center}
+.mm .disc{position:relative;width:var(--mm);height:var(--mm);border-radius:50%;overflow:hidden;
+  background:url(../client/assets/ground/baked/jangan/s_2_2.jpg) 42% 46%/260% no-repeat;box-shadow:inset 0 0 18px #000a}
+.mm .me{position:absolute;left:50%;top:50%;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:14px solid #fff;transform:translate(-50%,-55%) rotate(20deg);filter:drop-shadow(0 0 2px #000)}
+.mm .dt{position:absolute;width:7px;height:7px;border-radius:50%;box-shadow:0 0 0 1.5px #000}
+.mm .ring{position:absolute;left:-6px;top:-6px;width:calc(var(--mm) + 12px);height:calc(var(--mm) + 12px);pointer-events:none}
+.mm .zn{margin-top:6px;font:700 13px/1.1 var(--f-name)}
+.mm .co{font:600 11.5px/1.2 var(--f-num);opacity:.9}
+
+/* --- Objetivo (fantasma ligero, solo con objetivo) --- */
+.tf{position:absolute;top:0;left:50%;transform:translateX(-50%);width:210px;text-align:center}
+.tf .tn{font:700 13px/1 var(--f-name);margin-bottom:4px}
+.tf .tn small{font-weight:600;opacity:.8;margin-left:4px}
+.tf .bar{height:10px}
+
+/* --- Abanico de habilidades (fantasma) — iconos del juego --- */
+.fan{position:absolute;right:0;bottom:0;width:330px;height:200px;pointer-events:none}
+.fan>*{pointer-events:auto}
+.hud .f{position:absolute;right:calc(var(--x) - var(--z)/2);bottom:calc(var(--y) - var(--z)/2);width:var(--z);height:var(--z);border-radius:50%}
+.f.main{--x:40px;--y:40px;--z:72px}
+.f.s1{--x:155px;--y:40px;--z:52px}.f.s2{--x:140px;--y:98px;--z:52px}.f.s3{--x:98px;--y:140px;--z:52px}.f.s4{--x:40px;--y:155px;--z:52px}
+.f.s5{--x:216px;--y:77px;--z:52px}.f.s6{--x:174px;--y:160px;--z:52px}
+.f.pot{--x:240px;--y:24px;--z:48px}.f.lock{--x:240px;--y:150px;--z:48px}.f.swap{--x:300px;--y:70px;--z:48px}
+.f .im{position:absolute;inset:0;border-radius:50%;overflow:hidden}
+.f .im img{width:100%;height:100%;object-fit:cover}
+.f .k{position:absolute;right:-3px;top:-3px;width:18px;height:18px;border-radius:50%;background:#000a;font:700 11px/18px var(--f-num);text-align:center;display:none}
+.f .q{position:absolute;right:-2px;bottom:-3px;font:700 13px/1 var(--f-num)}
+.f .cd{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;font:700 18px/1 var(--f-num);background:conic-gradient(#000a calc(var(--p,0)*1%),transparent 0);opacity:0;pointer-events:none}
+.f.cool .cd{opacity:1}
+.f.ui{display:grid;place-items:center}
+.f.lock.on{opacity:.95}
+.hud:not(.alt) .setb{display:none}.hud.alt .seta{display:none}
+
+/* --- Joystick flotante (casi invisible) --- */
+.joyzone{position:absolute;left:0;bottom:0;width:46%;height:62%;touch-action:none}
+.joy{position:absolute;width:118px;height:118px;margin:-59px 0 0 -59px;border-radius:50%;pointer-events:none;transition:opacity .25s}
+.joy .kn{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;transition:transform .12s}
+.joyzone.drag .joy .kn{transition:none}
+
+/* --- Chat (fantasma) --- */
+.chat{position:absolute;left:0;bottom:0;max-width:300px;font:600 13px/1.4 var(--f-num);pointer-events:none}
+.chat p{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat .c1{color:#ffe36e}.chat .c2{color:#8cff86}.chat .c3{color:#7cc4ff}
+
+/* --- Menú (cajón de cristal) --- */
+.drawer{position:absolute;z-index:30;opacity:0;pointer-events:none;transition:opacity .2s,transform .25s}
+.hud.menu-open .drawer{opacity:1;pointer-events:auto}
+.drawer .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:12px 6px}
+.mi{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 2px;border-radius:12px}
+.mi .o{width:48px;height:48px;border-radius:50%;display:grid;place-items:center}
+.mi span{font:600 12.5px/1.1 var(--f-num);text-align:center}
+.mi:active{background:#ffffff14}
+.backdrop{position:absolute;inset:0;z-index:29;display:none}
+.dh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.dh h4{margin:0!important}
+.mclose{width:48px;height:48px;display:grid;place-items:center;border-radius:50%;box-shadow:inset 0 0 0 1.5px #ffffff44}
+.hud.menu-open .backdrop{display:block}
+
+/* =====================================================================
+   IDEA 1 · VELO — cristal oscuro y metal frío. Controles fantasma al 45 %.
+   ===================================================================== */
+.t-velo{--f-name:"Exo 2",system-ui,sans-serif;--f-num:"Exo 2",system-ui,sans-serif;--ghost:.45;--ghost-idle:.45}
+.t-velo .vit{padding:6px 12px 8px 6px;border-radius:40px 14px 14px 40px;
+  background:linear-gradient(90deg,#0a0f18cc,#0a0f1866 75%,#0a0f1800);}
+.t-velo .por .ring{border-radius:50%;background:conic-gradient(from 210deg,#e8f6ff,#7fa6c2,#e8f6ff,#4d6b85,#e8f6ff);
+  -webkit-mask:radial-gradient(circle,transparent 27px,#000 28px);mask:radial-gradient(circle,transparent 27px,#000 28px);filter:drop-shadow(0 0 6px #8fd3ff88)}
+.t-velo .lvl{background:linear-gradient(#1b2b40,#0c1522);box-shadow:0 0 0 1.5px #a9d6f5,0 2px 6px #000a;color:#dff4ff}
+.t-velo .nm{color:#f2f8ff}
+.t-velo .bar{border-radius:3px;background:#05080dcc;box-shadow:inset 0 0 0 1px #ffffff2e,inset 0 2px 3px #000;transform:skewX(-12deg)}
+.t-velo .bar .tx{transform:skewX(12deg)}
+.t-velo .hp .fi{background:linear-gradient(90deg,#9e0f26,#e8243f 60%,#ff5a6a)}
+.t-velo .mp .fi{background:linear-gradient(90deg,#0f3f9e,#1f7ae0 60%,#4fc3ff)}
+.t-velo .xb i{background:linear-gradient(90deg,#ffd36b,#ff9f1a);box-shadow:0 0 8px #ffb84d}
+.t-velo .bf{box-shadow:0 0 0 1px #a9d6f5aa,0 2px 4px #0008}
+.t-velo .mm .ring{border-radius:50%;background:
+   repeating-conic-gradient(#e8f6ffcc 0 1.2deg,transparent 1.2deg 15deg),
+   conic-gradient(from 210deg,#e8f6ff,#7fa6c2,#e8f6ff,#4d6b85,#e8f6ff);
+  -webkit-mask:radial-gradient(circle,transparent calc(var(--mm)/2 + 1px),#000 calc(var(--mm)/2 + 2px));mask:radial-gradient(circle,transparent calc(var(--mm)/2 + 1px),#000 calc(var(--mm)/2 + 2px));filter:drop-shadow(0 0 6px #8fd3ff66)}
+.t-velo .mm .ring::after{content:"N";position:absolute;left:50%;top:-4px;transform:translateX(-50%);font:700 11px/1 var(--f-num);color:#fff}
+.t-velo .tf .bar .fi{background:linear-gradient(90deg,#9e0f26,#e8243f)}
+.t-velo .f{background:#0a0f1840;box-shadow:inset 0 0 0 1.5px #ffffff55;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.t-velo .f .im{inset:4px}
+.t-velo .f.main{box-shadow:inset 0 0 0 2px #ffffff77,0 0 16px #8fd3ff33}
+.t-velo .f.ui{color:#fff}
+.t-velo .joy{opacity:.16}
+.t-velo .joy{border:1.5px solid #ffffff;background:radial-gradient(circle,#ffffff10,#ffffff04 70%)}
+.t-velo .joy .kn{background:radial-gradient(circle at 40% 35%,#ffffffaa,#ffffff33);box-shadow:0 0 0 1px #ffffff66}
+.t-velo .joyzone.drag .joy{opacity:.38}
+.t-velo .chat{bottom:4px;left:150px;opacity:.6}
+.t-velo .qk{position:absolute;top:0;right:calc(var(--mm) + 10px);display:flex;gap:6px}
+.t-velo .qk button{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#0a0f1840;box-shadow:inset 0 0 0 1.5px #ffffff55}
+.t-velo .qk .bd{position:absolute;top:4px;right:4px;width:10px;height:10px;border-radius:50%;background:#ff4d5e;box-shadow:0 0 0 1.5px #000}
+.t-velo .lc{position:absolute;left:0;top:132px;display:flex;flex-direction:column;gap:8px}
+.t-velo .lc button{position:relative;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#0a0f1840;box-shadow:inset 0 0 0 1.5px #ffffff55}
+.t-velo .lc .bd{position:absolute;top:4px;right:4px;width:10px;height:10px;border-radius:50%;background:#ff4d5e;box-shadow:0 0 0 1.5px #000}
+.t-velo .pull{display:none}
+.t-velo .drawer{top:0;right:0;bottom:0;width:min(400px,56%);padding:calc(var(--sat) + 14px) calc(var(--sar) + 14px) 14px 16px;transform:translateX(30px);
+  background:linear-gradient(90deg,#070b12aa,#070b12e6);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-left:1px solid #ffffff22}
+.t-velo.menu-open .drawer{transform:none}
+.t-velo .mi .o{background:#ffffff10;box-shadow:inset 0 0 0 1.5px #ffffff44}
+.t-velo .drawer h4{margin:0 0 12px;font:700 16px var(--f-name);letter-spacing:1px;text-transform:uppercase;color:#cfe9ff}
+
+/* =====================================================================
+   IDEA 2 · ESTANDARTE — filigrana dorada en lo vital; el resto se
+   desvanece al 15 % si no tocas la pantalla ("modo cine").
+   ===================================================================== */
+.t-est{--ic2:#ffe6a880;--f-name:Cinzel,Georgia,serif;--f-num:"Alegreya Sans",system-ui,sans-serif;--ghost:.42;--ghost-idle:.14}
+.t-est .vit{padding:4px 10px 6px 4px}
+.t-est .vit::before{content:"";position:absolute;inset:-6px -40px -10px -10px;z-index:-1;
+  background:radial-gradient(120% 100% at 0% 0%,#120c06cc 30%,#120c0600 75%)}
+.t-est .por .ring{border-radius:50%;background:conic-gradient(#fff2bf,#c8932e,#7a5216,#f5d27a,#a8742a,#fff2bf);
+  -webkit-mask:radial-gradient(circle,transparent 27px,#000 28px);mask:radial-gradient(circle,transparent 27px,#000 28px);filter:drop-shadow(0 2px 3px #000)}
+.t-est .por::after{content:"";position:absolute;inset:-7px;background:
+   radial-gradient(circle at 50% 0,#f5d27a 0 3px,transparent 3.5px),radial-gradient(circle at 0 50%,#f5d27a 0 3px,transparent 3.5px),
+   radial-gradient(circle at 100% 50%,#f5d27a 0 3px,transparent 3.5px);pointer-events:none}
+.t-est .lvl{background:radial-gradient(circle at 50% 30%,#7a1d14,#3c0c08);box-shadow:0 0 0 1.5px #e2b45a,0 2px 6px #000a;color:#ffe6a8}
+.t-est .nm{color:#ffe6a8;letter-spacing:.5px;font-size:14px}
+.t-est .bar{border-radius:8px;background:#0b0704d9;box-shadow:0 0 0 1px #b8862b,0 0 0 2px #2a1a08,inset 0 2px 3px #000}
+.t-est .hp .fi{background:linear-gradient(#ff7a5e,#d0281e 55%,#8a0f0a);border-radius:8px}
+.t-est .mp .fi{background:linear-gradient(#86b4ff,#2f62d6 55%,#173a8a);border-radius:8px}
+.t-est .xb{box-shadow:0 0 0 1px #b8862b}
+.t-est .xb i{background:linear-gradient(90deg,#b4e06a,#6fbf3a)}
+.t-est .bf{border-radius:50%;box-shadow:0 0 0 1.5px #e2b45a,0 2px 4px #000a}
+.t-est .mm .disc{box-shadow:inset 0 0 22px #000c}
+.t-est .mm .ring{border-radius:50%;background:conic-gradient(#fff2bf,#c8932e,#7a5216,#f5d27a,#a8742a,#fff2bf);
+  -webkit-mask:radial-gradient(circle,transparent calc(var(--mm)/2 + 1px),#000 calc(var(--mm)/2 + 2px));mask:radial-gradient(circle,transparent calc(var(--mm)/2 + 1px),#000 calc(var(--mm)/2 + 2px));filter:drop-shadow(0 2px 4px #000)}
+.t-est .mm .ring::before{content:"";position:absolute;left:50%;top:-7px;width:14px;height:14px;margin-left:-7px;transform:rotate(45deg);background:linear-gradient(135deg,#fff2bf,#b8862b);box-shadow:0 0 0 1.5px #2a1a08}
+.t-est .mm .ring::after{content:"N";position:absolute;left:50%;top:-6px;transform:translateX(-50%);font:700 9px/1 Cinzel,serif;color:#2a1a08}
+.t-est .mm .zn{color:#ffe6a8}
+.t-est .tf .bar .fi{background:linear-gradient(#ff7a5e,#a8150e)}
+.t-est .f{box-shadow:inset 0 0 0 1.5px #ffe6a8aa}
+.t-est .f .im{inset:3px;opacity:.85}
+.t-est .f.main{box-shadow:inset 0 0 0 2px #ffe6a8cc,0 0 14px #f5d27a33}
+.t-est .f.ui{color:#ffe6a8;background:#0000}
+.t-est .joy{opacity:0}
+.t-est .joy{border:1.5px solid #ffe6a8;background:radial-gradient(circle,#ffe6a810,#0000 70%)}
+.t-est .joy .kn{background:radial-gradient(circle at 40% 35%,#ffe6a8aa,#ffe6a822);box-shadow:0 0 0 1px #ffe6a866}
+.t-est .joyzone.drag .joy{opacity:.35}
+.t-est .joyhint{position:absolute;left:84px;bottom:84px;width:6px;height:6px;margin:-3px;border-radius:50%;background:#ffe6a8;box-shadow:0 0 0 30px #ffe6a80a,0 0 0 31px #ffe6a81c}
+.t-est .chat{display:none}
+.t-est .qk,.t-est .lc{display:none}
+.t-est .pull{position:absolute;top:calc(-1 * var(--m));left:50%;transform:translateX(-50%);width:96px;height:48px;display:flex;align-items:flex-start;justify-content:center;padding-top:6px}
+.t-est .pull i{display:block;width:64px;height:22px;border-radius:0 0 14px 14px;background:#120c0680;box-shadow:inset 0 0 0 1px #ffe6a855;
+  display:grid;place-items:center;font:700 13px/1 var(--f-num);color:#ffe6a8;font-style:normal}
+.t-est .pull .bd{position:absolute;top:2px;right:16px;width:10px;height:10px;border-radius:50%;background:#ff4d3a;box-shadow:0 0 0 1.5px #000}
+.t-est .tf{top:40px}
+.t-est .chatdot{position:absolute;left:0;top:136px;width:48px;height:48px;display:grid;place-items:center}
+.t-est .chatdot i{display:block;width:30px;height:24px;border-radius:12px 12px 12px 3px;background:#120c0680;box-shadow:inset 0 0 0 1px #ffe6a855;position:relative}
+.t-est .chatdot b{position:absolute;top:6px;right:4px;min-width:16px;height:16px;border-radius:8px;background:#c62828;font:700 11px/16px var(--f-num);text-align:center;color:#fff}
+.t-est .drawer{top:0;left:0;right:0;padding:calc(var(--sat) + 12px) calc(var(--sar) + 16px) 16px calc(var(--sal) + 16px);transform:translateY(-30px);
+  background:linear-gradient(#120c06ee,#120c06b0);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid #b8862b88;border-radius:0 0 22px 22px}
+.t-est.menu-open .drawer{transform:none}
+.t-est .drawer h4{margin:0 0 10px;font:700 16px var(--f-name);color:#ffe6a8;text-align:center}
+.t-est .drawer .grid{grid-template-columns:repeat(auto-fill,minmax(70px,1fr))}
+.t-est .mi .o{background:#ffe6a80d;box-shadow:inset 0 0 0 1.5px #ffe6a855;color:#ffe6a8}
+.t-velo .joyhint,.t-velo .chatdot{display:none}
+
+/* ---------- VERTICAL ---------- */
+@container hud (orientation: portrait){
+  .hud{--mm:92px}
+  .bars{width:160px}
+  .t-velo .qk{top:auto;right:0;bottom:250px;flex-direction:column}
+  .t-velo .lc{top:140px}
+  .t-velo .chat{left:0;bottom:auto;top:270px}
+  .tf,.t-est .tf{top:146px;width:190px}
+  .t-est .pull{top:136px;left:auto;right:-4px;transform:none;width:56px;height:48px;padding-top:12px}
+  .t-est .pull i{border-radius:12px;width:44px}
+  .t-est .chatdot{top:140px}
+  .joyzone{width:60%;height:45%}
+  .t-velo .drawer{top:auto;left:0;width:auto;height:62%;transform:translateY(30px);border-left:0;border-top:1px solid #ffffff22;border-radius:22px 22px 0 0;padding:16px}
+  .t-velo.menu-open .drawer{transform:none}
+}
+/* ---------- ESCRITORIO ---------- */
+@container hud (min-width: 1000px) and (min-height: 600px){
+  .hud{--m:16px;--mm:150px}
+  .joyzone,.joyhint{display:none}
+  .f .k{display:block}
+  .t-velo .chat{left:0;bottom:0;max-width:420px}
+}
+
+/* ================= GUÍAS ================= */
+.guides{position:absolute;inset:0;z-index:40;pointer-events:none;display:none}
+.show-guides .guides{display:block}
+.guides .sa{position:absolute;background:repeating-linear-gradient(45deg,#ff3b3b55 0 6px,transparent 6px 12px)}
+.guides .sa.t{left:0;right:0;top:0;height:var(--sat)}.guides .sa.b{left:0;right:0;bottom:0;height:var(--sab)}
+.guides .sa.l{top:0;bottom:0;left:0;width:var(--sal)}.guides .sa.r{top:0;bottom:0;right:0;width:var(--sar)}
+.show-guides .hud .solid{outline:2px solid #7dffb0;outline-offset:3px}
+.show-guides .hud .g{outline:1.5px dashed #ffd23b;outline-offset:2px}
+.show-guides .joyzone{background:#3bff8a14;outline:1.5px dashed #3bff8a}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-helm" viewBox="0 0 48 48"><path d="M24 5C14.5 5 9 12.5 9 21v9.5c0 1.7.9 3.2 2.4 4L17 37.5V43h14v-5.5l5.6-3c1.5-.8 2.4-2.3 2.4-4V21C39 12.5 33.5 5 24 5z" fill="currentColor"/><path d="M13 21.5h22v5h-8v12.5h-6V26.5h-8z" style="fill:var(--ic2)"/><path d="M22.5 5.5h3V17h-3z" style="fill:var(--ic2)"/></symbol>
+ <symbol id="i-bag" viewBox="0 0 48 48"><path d="M18 13V10a6 6 0 0 1 12 0v3" fill="none" stroke="currentColor" stroke-width="3.5"/><rect x="9" y="12" width="30" height="31" rx="8" fill="currentColor"/><path d="M9 19c5 3.5 25 3.5 30 0v4c-5 3.5-25 3.5-30 0z" style="fill:var(--ic2)"/><rect x="15" y="27" width="18" height="11" rx="3" style="fill:var(--ic2)"/><rect x="22" y="25" width="4" height="6" rx="1.5" fill="currentColor"/></symbol>
+ <symbol id="i-book" viewBox="0 0 48 48"><path d="M5 11c7-2.5 13.5-1.5 19 2.5 5.5-4 12-5 19-2.5v28c-7-2.5-13.5-1.5-19 2.5-5.5-4-12-5-19-2.5z" fill="currentColor"/><path d="M22.5 13.5h3v27h-3z" style="fill:var(--ic2)"/><path d="M33 16l1.8 3.7 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z" style="fill:var(--ic2)"/><path d="M9 19c3.5-.8 7-.4 10 1M9 25c3.5-.8 7-.4 10 1M9 31c3.5-.8 7-.4 10 1" fill="none" style="stroke:var(--ic2)" stroke-width="2" stroke-linecap="round"/></symbol>
+ <symbol id="i-scroll" viewBox="0 0 48 48"><path d="M13 9h22a5 5 0 0 1 5 5v1h-6v23a5 5 0 0 1-5 5H11a5 5 0 0 1-5-5v-2h6V13a4 4 0 0 1 1-4z" fill="currentColor"/><path d="M35 9a5 5 0 0 1 5 5v2H30v-2a5 5 0 0 1 5-5z" style="fill:var(--ic2)"/><path d="M17 18h12M17 24h12M17 30h8" style="stroke:var(--ic2)" stroke-width="2.6" stroke-linecap="round"/></symbol>
+ <symbol id="i-shop" viewBox="0 0 48 48"><rect x="9" y="20" width="30" height="22" rx="3" fill="currentColor"/><path d="M4 20 9 8h30l5 12a4 4 0 0 1-8 0 4 4 0 0 1-8 0 4 4 0 0 1-8 0 4 4 0 0 1-8 0 4 4 0 0 1-8 0z" style="fill:var(--ic2)"/><path d="M15 8h5l-4 12h-4zM22 8h4v12h-4zM28 8h5l3 12h-4z" fill="currentColor" opacity=".55"/><rect x="20" y="29" width="8" height="13" rx="1.5" style="fill:var(--ic2)"/></symbol>
+ <symbol id="i-gear" viewBox="0 0 48 48"><g fill="currentColor"><circle cx="24" cy="24" r="13"/><rect x="20.5" y="4" width="7" height="9" rx="1.5"/><rect x="20.5" y="4" width="7" height="9" rx="1.5" transform="rotate(45 24 24)"/><rect x="20.5" y="4" width="7" height="9" rx="1.5" transform="rotate(90 24 24)"/><rect x="20.5" y="4" width="7" height="9" rx="1.5" transform="rotate(135 24 24)"/><rect x="20.5" y="4" width="7" height="9" rx="1.5" transform="rotate(180 24 24)"/><rect x="20.5" y="4" width="7" height="9" rx="1.5" transform="rotate(225 24 24)"/><rect x="20.5" y="4" width="7" height="9" rx="1.5" transform="rotate(270 24 24)"/><rect x="20.5" y="4" width="7" height="9" rx="1.5" transform="rotate(315 24 24)"/></g><circle cx="24" cy="24" r="5.5" style="fill:var(--ic2)"/></symbol>
+ <symbol id="i-more" viewBox="0 0 48 48"><rect x="8" y="8" width="14" height="14" rx="4" fill="currentColor"/><rect x="26" y="8" width="14" height="14" rx="4" fill="currentColor"/><rect x="8" y="26" width="14" height="14" rx="4" fill="currentColor"/><rect x="26" y="26" width="14" height="14" rx="4" style="fill:var(--ic2)"/></symbol>
+ <symbol id="i-party" viewBox="0 0 48 48"><circle cx="17" cy="16" r="6.5" fill="currentColor"/><circle cx="32" cy="17" r="5.5" style="fill:var(--ic2)"/><path d="M4 38c0-8 6-12 13-12s13 4 13 12z" fill="currentColor"/><path d="M27 27.5c1.6-.9 3.3-1.5 5-1.5 6 0 12 3.5 12 11H33c0-4-2-7.4-6-9.5z" style="fill:var(--ic2)"/></symbol>
+ <symbol id="i-mail" viewBox="0 0 48 48"><rect x="6" y="11" width="36" height="26" rx="4" fill="currentColor"/><path d="M8 14l16 12 16-12" fill="none" style="stroke:var(--ic2)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+ <symbol id="i-guild" viewBox="0 0 48 48"><path d="M24 4l16 6v11c0 10.5-6.5 18-16 22.5C14.5 39 8 31.5 8 21V10z" fill="currentColor"/><path d="M24 12l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6-4.4-4.2 6-.8z" style="fill:var(--ic2)"/></symbol>
+ <symbol id="i-target" viewBox="0 0 48 48"><circle cx="24" cy="24" r="12" fill="none" stroke="currentColor" stroke-width="3"/><path d="M24 4v10M24 34v10M4 24h10M34 24h10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="24" r="3.5" style="fill:var(--ic2)"/></symbol>
+ <symbol id="i-swap" viewBox="0 0 48 48"><path d="M10 17h26l-6-6M38 31H12l6 6" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="i-power" viewBox="0 0 48 48"><path d="M15 12.5a15 15 0 1 0 18 0" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M24 6v16" style="stroke:var(--ic2)" stroke-width="4" stroke-linecap="round"/></symbol>
+ <symbol id="i-flask" viewBox="0 0 48 48"><path d="M19 6h10v4h-1v9l11 17a4 4 0 0 1-3.4 6H12.4A4 4 0 0 1 9 36l11-17v-9h-1z" fill="currentColor"/><path d="M14 31h20l3.4 5.4A1.5 1.5 0 0 1 36 39H12a1.5 1.5 0 0 1-1.3-2.3z" style="fill:var(--ic2)"/></symbol>
+ <symbol id="i-hammer" viewBox="0 0 48 48"><rect x="21" y="14" width="6" height="30" rx="2" transform="rotate(35 24 29)" fill="currentColor"/><rect x="10" y="6" width="24" height="11" rx="3" transform="rotate(35 22 11.5)" style="fill:var(--ic2)"/></symbol>
+ <symbol id="i-search" viewBox="0 0 48 48"><circle cx="21" cy="21" r="11" fill="none" stroke="currentColor" stroke-width="4"/><path d="M29 29l11 11" style="stroke:var(--ic2)" stroke-width="5" stroke-linecap="round"/></symbol>
+ <symbol id="i-bolt" viewBox="0 0 48 48"><path d="M27 4 10 27h11l-3 17 20-25H26z" fill="currentColor"/><path d="M27 4 21 27h0L10 27z" style="fill:var(--ic2)" opacity=".6"/></symbol>
+ <symbol id="i-macro" viewBox="0 0 48 48"><path d="M12 21a12 12 0 0 1 21-6l3-3v10H26l3.5-3.5A8 8 0 0 0 16 21z" fill="currentColor"/><path d="M36 27a12 12 0 0 1-21 6l-3 3V26h10l-3.5 3.5A8 8 0 0 0 32 27z" style="fill:var(--ic2)"/></symbol>
+ <symbol id="i-keys" viewBox="0 0 48 48"><rect x="5" y="13" width="38" height="22" rx="4" fill="currentColor"/><g style="fill:var(--ic2)"><rect x="10" y="18" width="5" height="4" rx="1"/><rect x="18" y="18" width="5" height="4" rx="1"/><rect x="26" y="18" width="5" height="4" rx="1"/><rect x="34" y="18" width="4" height="4" rx="1"/><rect x="14" y="27" width="20" height="4" rx="1"/></g></symbol>
+ <symbol id="i-paw" viewBox="0 0 48 48"><ellipse cx="24" cy="32" rx="10" ry="8.5" fill="currentColor"/><g style="fill:var(--ic2)"><ellipse cx="11" cy="21" rx="4" ry="5"/><ellipse cx="19" cy="13" rx="4" ry="5.5"/><ellipse cx="29" cy="13" rx="4" ry="5.5"/><ellipse cx="37" cy="21" rx="4" ry="5"/></g></symbol>
+ <symbol id="i-cart" viewBox="0 0 48 48"><path d="M5 10h6l5 20h21l4-14H13" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="19" cy="37" r="3.5" style="fill:var(--ic2)"/><circle cx="34" cy="37" r="3.5" style="fill:var(--ic2)"/></symbol>
+ <symbol id="i-coins" viewBox="0 0 48 48"><path d="M6 27v6c0 3 5.4 5 12 5s12-2 12-5v-6z" fill="currentColor"/><ellipse cx="18" cy="27" rx="12" ry="5" style="fill:var(--ic2)"/><path d="M18 15v6c0 3 5.4 5 12 5s12-2 12-5v-6z" fill="currentColor"/><ellipse cx="30" cy="15" rx="12" ry="5" style="fill:var(--ic2)"/></symbol>
+ <symbol id="i-chart" viewBox="0 0 48 48"><rect x="8" y="26" width="7" height="14" rx="1.5" fill="currentColor"/><rect x="20" y="18" width="7" height="22" rx="1.5" fill="currentColor"/><rect x="32" y="9" width="7" height="31" rx="1.5" style="fill:var(--ic2)"/></symbol>
+ <symbol id="i-gavel" viewBox="0 0 48 48"><rect x="12" y="7" width="20" height="10" rx="2.5" transform="rotate(-40 22 12)" fill="currentColor"/><rect x="20.5" y="14" width="5" height="26" rx="2" transform="rotate(-40 23 27)" style="fill:var(--ic2)"/><rect x="6" y="38" width="22" height="5" rx="2" fill="currentColor"/></symbol>
+ <symbol id="i-trophy" viewBox="0 0 48 48"><path d="M14 6h20v10a10 10 0 0 1-20 0z" fill="currentColor"/><path d="M14 9H7v3a7 7 0 0 0 7 7M34 9h7v3a7 7 0 0 1-7 7" fill="none" stroke="currentColor" stroke-width="3"/><rect x="21" y="25" width="6" height="8" style="fill:var(--ic2)"/><rect x="14" y="33" width="20" height="7" rx="2" fill="currentColor"/></symbol>
+ <symbol id="i-news" viewBox="0 0 48 48"><rect x="7" y="8" width="34" height="32" rx="4" fill="currentColor"/><g style="fill:var(--ic2)"><rect x="12" y="13" width="24" height="6" rx="1.5"/><rect x="12" y="23" width="11" height="12" rx="1.5"/><rect x="26" y="23" width="10" height="3" rx="1"/><rect x="26" y="29" width="10" height="3" rx="1"/></g></symbol>
+ <symbol id="i-map" viewBox="0 0 48 48"><path d="M5 12l12-5 14 5 12-5v29l-12 5-14-5-12 5z" fill="currentColor"/><path d="M17 7v29M31 12v29" style="stroke:var(--ic2)" stroke-width="2.5"/></symbol>
+ <symbol id="i-close" viewBox="0 0 48 48"><path d="M14 14l20 20M34 14 14 34" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/></symbol>
+</svg>
+<div class="app" id="app">
+  <div class="toolbar">
+    <h1>UI v3 · la escena primero</h1>
+    <div class="seg" id="segTheme">
+      <button data-v="t-velo" aria-pressed="true">Idea 1 · Velo</button>
+      <button data-v="t-est" aria-pressed="false">Idea 2 · Estandarte</button>
+      <button data-v="compare" aria-pressed="false">Comparar</button>
+    </div>
+    <div class="seg" id="segDev">
+      <button data-v="land" aria-pressed="true">Móvil horizontal</button>
+      <button data-v="port" aria-pressed="false">Móvil vertical</button>
+      <button data-v="desk" aria-pressed="false">Escritorio</button>
+      <button data-v="full" aria-pressed="false">Pantalla completa</button>
+    </div>
+    <label class="chk"><input type="checkbox" id="optMenu"> Menú abierto</label>
+    <label class="chk"><input type="checkbox" id="optGuides"> Mostrar capas</label>
+  </div>
+  <div class="main"><div class="stage" id="stage"></div><aside class="side" id="side"></aside></div>
+</div>
+<div id="fullBar"><button data-t="t-velo">1</button><button data-t="t-est">2</button><button id="exitFull">Salir</button></div>
+
+<script>
+const A='../client/assets/';
+const ic=id=>`<svg class="ic"><use href="#i-${id}"/></svg>`;
+const MENU=[['helm','Personaje'],['bag','Inventario'],['book','Maestría'],['scroll','Misiones'],['shop','Tienda'],['party','Grupo'],['guild','Gremio'],['mail','Mensajes'],
+ ['flask','Alquimia'],['hammer','Profesiones'],['search','Buscar grupo'],['bolt','Acciones'],['macro','Macro'],['paw','Mascota'],['cart','Transportista'],
+ ['coins','Intercambio Silk'],['chart','Staking Silk'],['gavel','Subastas'],['trophy','Clasificación'],['news','Novedades'],['map','Mapa'],['gear','Opciones'],['keys','Atajos'],['power','Salir']];
+const SK={M:'icons/sro_bow_normal_a.png',a:['icons/sro_bow_power_a.png','icons/sro_bow_pierce_a.png','icons/sro_bow_chain_a.png','icons/sro_bow_critical_a.png','icons/sro_bow_area_a.png','icons/sro_bow_call_a.png'],
+ b:['icons/sro_bow_special_a.png','icons/sro_bow_passive_a.png','icons/sro_item_mp_potion_01.png']};
+const P=['s1','s2','s3','s4','s5','s6'];
+const TILES=['s_1_1','s_1_2','s_1_3','s_2_1','s_2_2','s_2_3','s_3_1','s_3_2','s_3_3'];
+
+function hudHTML(){
+  const sl=(src,k,pos,cls='')=>`<button class="f g ${pos} ${cls}" data-skill><span class="im"><img src="${A+src}" alt=""></span><span class="k">${k}</span><span class="cd"></span></button>`;
+  let fan=sl(SK.M,'M','main');
+  SK.a.forEach((s,i)=>fan+=sl(s,i+1,P[i],'seta'));
+  SK.b.forEach((s,i)=>fan+=sl(s,i+7,P[i],'setb'));
+  fan+=`<button class="f g pot" data-skill><span class="im"><img src="${A}icons/sro_item_hp_potion_01.png" alt=""></span><span class="k">0</span><span class="q sh">99</span><span class="cd"></span></button>`;
+  fan+=`<button class="f g ui lock" data-lock aria-label="Objetivo más cercano">${ic('target')}</button>`;
+  fan+=`<button class="f g ui swap" data-swap aria-label="Cambiar 1-6 / 7-9">${ic('swap')}</button>`;
+  const menu=MENU.map(([i,l])=>`<button class="mi"><span class="o">${ic(i)}</span><span class="sh">${l}</span></button>`).join('');
+  return `
+  <div class="scene"><div class="hills"></div>
+    <div class="plane">${TILES.map(t=>`<img src="${A}ground/baked/jangan/${t}.jpg" alt="">`).join('')}</div>
+    <div class="fog"></div><div class="shadow"></div><div class="hero"></div><div class="mob sel"></div><div class="nmp">Tigre Azul</div><div class="shade"></div></div>
+  <div class="safe">
+    <div class="joyzone" data-joyzone><span class="joyhint"></span><span class="joy" style="left:90px;top:calc(100% - 90px)"><span class="kn"></span></span></div>
+    <button class="vit solid" aria-label="Seleccionarte a ti mismo">
+      <span class="por"><img src="${A}icons/char_ch_man1.png" alt=""><span class="ring"></span><span class="lvl">85</span></span>
+      <span class="bars">
+        <span class="nmr"><span class="nm sh">DiegoEsparza</span></span>
+        <span class="bar hp"><span class="tr" style="width:84%"></span><span class="fi" style="width:79.7%"></span><span class="tk"></span><span class="tx sh"><span>HP</span><span>7 812 / 9 800</span></span></span>
+        <span class="bar mp"><span class="fi" style="width:61%"></span><span class="tk"></span><span class="tx sh"><span>MP</span><span>2 562 / 4 200</span></span></span>
+        <span class="xp"><span class="xb"><i></i></span><span class="sh">63,4%</span></span>
+        <span class="buffs">
+          <span class="bf"><img src="${A}icons/sro_bard_musicp_attpoint_a.png" alt=""><b>2:10</b></span>
+          <span class="bf"><img src="${A}icons/sro_cleric_blessa_str_a.png" alt=""><b>∞</b></span>
+          <span class="bf"><img src="${A}icons/sro_bard_speedupa_mspeed_a.png" alt=""><b>45s</b></span>
+          <span class="bf"><img src="${A}icons/sro_cleric_gloryp_physical_a.png" alt=""><b>∞</b></span>
+        </span>
+      </span>
+    </button>
+    <button class="mm solid" aria-label="Abrir mapa del mundo">
+      <span class="disc" style="display:block"><span class="dt" style="left:68%;top:36%;background:#ff4d4d"></span><span class="dt" style="left:30%;top:62%;background:#ff4d4d"></span><span class="dt" style="left:42%;top:70%;background:#4fe3ff"></span><span class="me"></span></span>
+      <span class="ring"></span>
+      <span class="zn sh" style="display:block">Jangan</span><span class="co sh" style="display:block">6312 · 1088</span>
+    </button>
+    <div class="tf g"><div class="tn sh">Tigre Azul <small>Nv 84</small></div><span class="bar hp" style="display:block"><span class="fi" style="width:36%"></span></span></div>
+    <div class="qk"><button class="g" aria-label="Inventario">${ic('bag')}</button><button class="g" aria-label="Personaje">${ic('helm')}</button><button class="g" data-menu aria-label="Menú" style="position:relative">${ic('more')}<span class="bd"></span></button></div>
+    <div class="lc"><button class="g" aria-label="Chat">${ic('mail')}<span class="bd"></span></button><button class="g" aria-label="Grupo">${ic('party')}</button></div>
+    <button class="pull g" data-menu aria-label="Menú"><i>☰</i><span class="bd"></span></button>
+    <button class="chatdot g" aria-label="Chat"><i></i><b>3</b></button>
+    <div class="chat g sh"><p><span class="c1">Sistema:</span> ¡Bienvenido al servidor!</p><p><span class="c2">[Ragnar]:</span> ¿Alguien para el dragón?</p><p><span class="c3">[Asuna]:</span> ¡Vamos por el boss!</p></div>
+    <div class="fan">${fan}</div>
+  </div>
+  <div class="backdrop" data-closemenu></div>
+  <div class="drawer"><div class="dh"><h4>Menú</h4><button class="mclose" data-closemenu aria-label="Cerrar">${ic('close')}</button></div><div class="grid">${menu}</div></div>
+  <div class="guides"><span class="sa t"></span><span class="sa b"></span><span class="sa l"></span><span class="sa r"></span></div>`;
+}
+
+const INFO={
+ 't-velo':{name:'Idea 1 · Velo',tag:'Cristal oscuro y metal frío. Lo vital es nítido; todo lo demás es un velo al 45 % que deja ver la escena.',
+  pts:['Retrato con aro metálico, nivel, HP/MP con brillo animado, marcas cada 10 % y estela de daño (la parte clara que se vacía).','Minimapa con el terreno real, marcas de brújula, zona y coordenadas.','Habilidades: círculos de cristal casi transparentes con tu icono al 45 %; al pulsar se iluminan.','Joystick flotante: aparece donde pongas el pulgar (mitad izquierda) al 16–38 %.','Accesos fantasma: Inventario, Personaje y Menú arriba; Chat y Grupo a la izquierda.']},
+ 't-est':{name:'Idea 2 · Estandarte',tag:'Filigrana dorada solo en lo vital. Lo demás se desvanece al 14 % a los 3 s sin tocar la pantalla («modo cine»).',
+  pts:['Retrato y minimapa con aro de oro y ornamentos; barras redondeadas con relieve.','Sin botones de menú a la vista: una pestaña fina arriba en el centro abre un cajón con TODO.','Chat oculto: solo una burbuja con los mensajes sin leer.','Joystick 100 % invisible; un punto tenue indica dónde tocar.','Al tocar la pantalla, los controles vuelven al 42 % al instante.']},
+};
+function cover(hud){
+  const r=hud.getBoundingClientRect(); let a=0;
+  hud.querySelectorAll('.solid').forEach(e=>{const b=e.getBoundingClientRect(); a+=b.width*b.height;});
+  return Math.max(0,100-Math.round(a/(r.width*r.height)*100));
+}
+function renderSide(t){
+  const s=document.getElementById('side');
+  const hud=document.querySelector('#stage .hud');
+  const free=hud?cover(hud):null;
+  const meter=free!==null?`<div class="meter"><b>${free}%</b><span>de la pantalla sin HUD opaco. Lo único opaco es el bloque vital y el minimapa (contorno verde con «Mostrar capas»).</span></div>`:'';
+  if(t==='compare'){s.innerHTML=`<h2>Comparar 1 · 2</h2><p class="tag">Misma idea: la escena primero. Cambia cuánto se esconde lo demás.</p>
+   <ul><li><b>Velo</b>: controles siempre visibles al 45 %, más cómodo para quien empieza.</li><li><b>Estandarte</b>: modo cine, máxima escena; los controles «aparecen» al tocar.</li></ul>`;return;}
+  const d=INFO[t];
+  s.innerHTML=`<h2>${d.name}</h2><p class="tag">${d.tag}</p>${meter}<h3>Qué ves</h3><ul>${d.pts.map(p=>`<li>${p}</li>`).join('')}</ul>
+  <h3>Prueba</h3><ul><li>Arrastra en la mitad izquierda: joystick.</li><li>Pulsa habilidades: recarga.</li><li>⇄ cambia 1-6 / 7-9.</li>${t==='t-est'?'<li>Espera 3 s sin tocar: modo cine.</li>':''}<li>«Mostrar capas»: verde = opaco, amarillo = fantasma.</li></ul>`;
+}
+const SIZES={land:[844,390],port:[390,844],desk:[1280,720]};
+const state={theme:'t-velo',dev:'land',menu:false,guides:false};
+function makeDevice(theme,dev){const [w,h]=SIZES[dev];const d=document.createElement('div');d.className=`device ${dev}`;d.style.transformOrigin='0 0';
+  d.innerHTML=`<div class="screen" style="--w:${w}px;--h:${h}px"><div class="hud ${theme}${state.menu?' menu-open':''}">${hudHTML()}</div></div>`;return d;}
+function fit(){const st=document.getElementById('stage');const W=st.clientWidth-40,H=st.clientHeight-40;
+  st.querySelectorAll('[data-fit]').forEach(el=>{el.style.transform='none';const r=el.getBoundingClientRect();let sc;
+   if(el.dataset.fit==='cmp'){const wide=W>=H*1.2;sc=wide?Math.min((W-40)/2/r.width,H/r.height):Math.min(W/r.width,(H-80)/2/r.height);}else sc=Math.min(W/r.width,H/r.height);
+   sc=Math.min(sc,1);el.style.transform=`scale(${sc})`;el.parentElement.style.width=r.width*sc+'px';el.parentElement.style.height=r.height*sc+'px';});}
+function render(){
+  const st=document.getElementById('stage');document.body.classList.toggle('full',state.dev==='full');document.body.classList.toggle('show-guides',state.guides);st.innerHTML='';
+  if(state.dev==='full'){const h=document.createElement('div');h.className=`hud ${state.theme==='compare'?'t-velo':state.theme}${state.menu?' menu-open':''}`;h.style.cssText='position:fixed;inset:0';h.innerHTML=hudHTML();st.appendChild(h);}
+  else if(state.theme==='compare'){const c=document.createElement('div');c.className='compare';
+    [['t-velo','Idea 1 · Velo'],['t-est','Idea 2 · Estandarte']].forEach(([t,n])=>{const f=document.createElement('figure'),w=document.createElement('div');w.className='wrap';const d=makeDevice(t,state.dev);d.dataset.fit='cmp';w.appendChild(d);f.appendChild(w);const cap=document.createElement('figcaption');cap.textContent=n;f.appendChild(cap);c.appendChild(f);});st.appendChild(c);}
+  else{const w=document.createElement('div');w.className='wrap';const d=makeDevice(state.theme,state.dev);d.dataset.fit='one';w.appendChild(d);st.appendChild(w);}
+  document.querySelectorAll('#fullBar [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===state.theme));
+  requestAnimationFrame(()=>{fit();renderSide(state.theme);});
+  armIdle();
+}
+function seg(id,key){document.getElementById(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state[key]=b.dataset.v;
+  document.querySelectorAll(`#${id} button`).forEach(x=>x.setAttribute('aria-pressed',x===b));render();});}
+seg('segTheme','theme');seg('segDev','dev');
+document.getElementById('optMenu').onchange=e=>{state.menu=e.target.checked;render();};
+document.getElementById('optGuides').onchange=e=>{state.guides=e.target.checked;render();};
+document.getElementById('exitFull').onclick=()=>document.querySelector('#segDev [data-v=land]').click();
+document.querySelectorAll('#fullBar [data-t]').forEach(b=>b.onclick=()=>document.querySelector(`#segTheme [data-v=${b.dataset.t}]`).click());
+window.addEventListener('resize',fit);
+
+// modo cine: tras 3 s sin tocar, los controles fantasma bajan a --ghost-idle
+let idleT;
+function armIdle(){clearTimeout(idleT);document.querySelectorAll('.hud').forEach(h=>h.classList.remove('idle'));
+  idleT=setTimeout(()=>document.querySelectorAll('.hud').forEach(h=>h.classList.add('idle')),3000);}
+document.addEventListener('pointerdown',armIdle,true);
+
+document.addEventListener('click',e=>{const hud=e.target.closest('.hud');if(!hud)return;
+  if(e.target.closest('[data-menu]')){hud.classList.add('menu-open');return;}
+  if(e.target.closest('[data-closemenu]')){hud.classList.remove('menu-open');return;}
+  if(e.target.closest('[data-swap]')){hud.classList.toggle('alt');return;}
+  const lk=e.target.closest('[data-lock]');if(lk){lk.classList.toggle('on');return;}
+  const sk=e.target.closest('[data-skill]');
+  if(sk&&!sk.classList.contains('cool')){const cd=sk.querySelector('.cd'),T=sk.classList.contains('main')?700:3000,t0=performance.now();sk.classList.add('cool','hot');
+    (function tick(n){const p=Math.max(0,1-(n-t0)/T);cd.style.setProperty('--p',p*100);cd.textContent=T>1000&&p>0?Math.ceil(p*T/1000):'';
+     if(p>0)requestAnimationFrame(tick);else sk.classList.remove('cool','hot');})(t0);}
+});
+// joystick flotante: nace donde tocas dentro de la zona izquierda
+document.addEventListener('pointerdown',e=>{const z=e.target.closest('[data-joyzone]');if(!z)return;
+  const joy=z.querySelector('.joy'),kn=joy.querySelector('.kn');const r=z.getBoundingClientRect(),sc=r.width/z.offsetWidth;
+  const ox=(e.clientX-r.left)/sc,oy=(e.clientY-r.top)/sc;joy.style.left=ox+'px';joy.style.top=oy+'px';z.classList.add('drag');z.setPointerCapture(e.pointerId);
+  const mv=ev=>{let dx=(ev.clientX-r.left)/sc-ox,dy=(ev.clientY-r.top)/sc-oy;const d=Math.hypot(dx,dy),m=36;if(d>m){dx*=m/d;dy*=m/d;}kn.style.transform=`translate(${dx}px,${dy}px)`;};
+  const up=()=>{z.classList.remove('drag');kn.style.transform='';joy.style.left='90px';joy.style.top='calc(100% - 90px)';z.removeEventListener('pointermove',mv);z.removeEventListener('pointerup',up);z.removeEventListener('pointercancel',up);};
+  z.addEventListener('pointermove',mv);z.addEventListener('pointerup',up);z.addEventListener('pointercancel',up);});
+if(Math.min(innerWidth,innerHeight)<600){state.dev='full';document.querySelectorAll('#segDev button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v==='full'));}
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vista previa UI v2 · distribución de referencia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Saira+Condensed:wght@500;600;700&family=Oswald:wght@500;600&family=Cinzel:wght@700&display=swap" rel="stylesheet">
+<style>
+/* ================= PÁGINA DE LA VISTA PREVIA ================= */
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0b0d12;color:#e9ecf2;font:15px/1.45 system-ui,sans-serif}
+button{font:inherit;color:inherit}
+.app{display:grid;grid-template-rows:auto 1fr;height:100%}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:12px 16px;border-bottom:1px solid #222734;background:#10131a}
+.toolbar h1{font-size:16px;margin:0 8px 0 0;font-weight:700}
+.seg{display:inline-flex;background:#191d27;border:1px solid #262b38;border-radius:12px;padding:3px;gap:3px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;padding:9px 14px;border-radius:9px;cursor:pointer;color:#9aa3b5;font-weight:600;min-height:40px}
+.seg button[aria-pressed=true]{background:#2a3142;color:#fff}
+.chk{display:inline-flex;align-items:center;gap:8px;color:#b8c0cf;cursor:pointer;min-height:40px}
+.chk input{width:18px;height:18px;accent-color:#e0ad48}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 350px;min-height:0}
+.stage{position:relative;min-height:0;min-width:0;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:20px}
+.side{border-left:1px solid #222734;background:#10131a;overflow:auto;padding:18px}
+.side h2{margin:0 0 4px;font-size:20px}
+.side .tag{color:#8b93a6;margin:0 0 14px}
+.side h3{font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:#7d8699;margin:18px 0 8px}
+.side ul{margin:0;padding-left:18px;color:#c9cfdb}.side li{margin:4px 0}
+.side table{width:100%;border-collapse:collapse;font-size:13px;color:#c9cfdb}
+.side td{padding:5px 4px;border-bottom:1px solid #1f2430;vertical-align:top}
+.side td:first-child{color:#fff;font-weight:600;white-space:nowrap}
+.side code{font-size:12px;color:#9fd0ff}
+.sw{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sw div{border-radius:10px;height:40px;border:1px solid #ffffff1a}
+.sw span{display:block;font-size:11px;color:#9aa3b5;margin-top:3px;font-family:ui-monospace,Consolas,monospace}
+.fontrow{background:#171b24;border-radius:10px;padding:10px 12px;margin:6px 0}
+.fontrow b{display:block;font-size:22px;line-height:1.2}.fontrow small{color:#8b93a6}
+.note{background:#151a24;border:1px solid #263047;border-radius:10px;padding:10px 12px;color:#b9c3d6;font-size:13px}
+@media (max-width:900px){.main{grid-template-columns:minmax(0,1fr)}.side{border-left:0;border-top:1px solid #222734}.stage{height:70vh}}
+.device{position:relative;flex:none;width:max-content;border-radius:44px;padding:12px;background:#1b1f29;box-shadow:0 0 0 2px #2b3040,0 30px 80px #000a}
+.device.desk{border-radius:14px;padding:10px}
+.screen{position:relative;width:var(--w);height:var(--h);border-radius:34px;overflow:hidden;background:#000}
+.desk .screen{border-radius:6px}
+.device.land .screen::after,.device.port .screen::after{content:"";position:absolute;z-index:60;background:#000;pointer-events:none}
+.device.land .screen::after{left:0;top:50%;width:30px;height:160px;transform:translateY(-50%);border-radius:0 22px 22px 0}
+.device.port .screen::after{top:0;left:50%;width:160px;height:32px;transform:translateX(-50%);border-radius:0 0 22px 22px}
+.compare{display:flex;gap:28px;flex-wrap:wrap;justify-content:center;align-items:flex-start;max-width:100%}
+.compare figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:10px}
+.compare figcaption{font-weight:700;color:#c9cfdb}
+.wrap{position:relative}
+#fullBar{display:none;position:fixed;z-index:999;left:50%;top:44%;transform:translateX(-50%);gap:6px;padding:5px;border-radius:24px;background:#000b;opacity:.85}
+.full #fullBar{display:flex}.full:has(.menu-open) #fullBar{display:none}
+#fullBar button{height:40px;min-width:44px;padding:0 12px;border-radius:20px;border:0;background:#ffffff1a;color:#fff;font-weight:700;cursor:pointer}
+#fullBar button.on{background:#fff;color:#000}
+.full .toolbar,.full .side{display:none}.full .app{grid-template-rows:1fr}.full .main{grid-template-columns:1fr}.full .stage{padding:0}
+
+/* =====================================================================
+   HUD · distribución de referencia (mobile-first, container queries)
+   ===================================================================== */
+.hud{position:relative;width:100%;height:100%;overflow:hidden;container-type:size;container-name:hud;
+  font-family:var(--f-label);color:#fff;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;
+  --sat:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);
+  --m:12px;--mm:92px}
+.device.land .hud{--sal:44px;--sar:20px;--sab:16px}
+.device.port .hud{--sat:44px;--sab:30px}
+.hud button{cursor:pointer;appearance:none;-webkit-appearance:none;border:0;margin:0;padding:0;background:none;color:inherit;font:inherit}
+.hud img{display:block;-webkit-user-drag:none}
+.bw,.bar,.bar i,.bar span,.mm .map,.por .ring,.tf .lbl,.xpb i{display:block}
+.f.main{isolation:isolate}
+.hud svg.ic{display:block;width:60%;height:60%;filter:drop-shadow(0 1px 1px #0009)}
+
+/* escena (solo decorativa) */
+.scene{position:absolute;inset:0;background:radial-gradient(120% 70% at 70% 0%,#f3d3a0 0%,#cf9468 28%,#6a5676 55%,#283350 100%)}
+.scene .mnt{position:absolute;left:0;right:0;bottom:30%;height:38%;background:#3b4160;clip-path:polygon(0 100%,0 55%,12% 30%,22% 50%,35% 18%,48% 46%,60% 22%,74% 52%,86% 28%,100% 45%,100% 100%)}
+.scene .mnt.b{bottom:26%;height:30%;background:#2b3049;clip-path:polygon(0 100%,0 60%,15% 40%,30% 62%,44% 35%,58% 58%,70% 38%,84% 60%,100% 42%,100% 100%)}
+.scene .gnd{position:absolute;left:0;right:0;bottom:0;height:34%;background:linear-gradient(#5e6b3c,#3c4526 60%,#2e351d)}
+.scene .hero{position:absolute;left:46%;bottom:26%;width:22px;height:52px;border-radius:11px 11px 6px 6px;background:linear-gradient(#e8d3b0,#7a5a3a)}
+.scene .mob{position:absolute;left:58%;bottom:30%;width:34px;height:30px;border-radius:50% 50% 40% 40%;background:#4a2b2b;box-shadow:0 0 18px #ff4a4a66}
+.scene .mob::after{content:"";position:absolute;left:-10px;right:-10px;bottom:-10px;height:12px;border-radius:50%;border:2px solid #ff5b5b}
+.scene::after{content:"";position:absolute;inset:0;background:radial-gradient(130% 100% at 50% 50%,transparent 55%,#0008 100%)}
+.safe{position:absolute;top:calc(var(--sat) + var(--m));right:calc(var(--sar) + var(--m));bottom:calc(var(--sab) + var(--m));left:calc(var(--sal) + var(--m))}
+
+/* --- botón-orbe genérico: aro + fondo + icono --- */
+.hud .ob{position:relative;display:grid;place-items:center;border-radius:50%;border:3px solid transparent;
+  background:var(--orb) padding-box,var(--rim) border-box;color:var(--ic1);box-shadow:var(--glow),0 3px 6px #0008;transition:transform .08s}
+.ob:active{transform:scale(.93)}
+.badge{position:absolute;top:-5px;right:-5px;z-index:4;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:linear-gradient(#ff5a5a,#c51010);color:#fff;font:700 13px/20px var(--f-label);text-align:center;border:1.5px solid #fff;box-shadow:0 2px 4px #0008}
+.lbl{font:600 13px/1 var(--f-label);letter-spacing:.2px;color:#fff;white-space:nowrap;
+  text-shadow:0 0 2px #000,0 1px 2px #000,1px 0 1px #000,-1px 0 1px #000}
+
+/* --- 1. Marco del jugador (.char-frame) --- */
+.pf{position:absolute;left:0;top:0;display:flex;align-items:flex-start;gap:6px;text-align:left}
+.por{position:relative;width:78px;height:78px;flex:none}
+.por::before{content:"";position:absolute;inset:-7px;background:var(--rim);
+  clip-path:polygon(50% 0,58% 8%,71% 3%,74% 16%,88% 15%,85% 28%,97% 33%,90% 44%,100% 50%,90% 56%,97% 67%,85% 72%,88% 85%,74% 84%,71% 97%,58% 92%,50% 100%,42% 92%,29% 97%,26% 84%,12% 85%,15% 72%,3% 67%,10% 56%,0 50%,10% 44%,3% 33%,15% 28%,12% 15%,26% 16%,29% 3%,42% 8%);
+  filter:drop-shadow(0 0 6px #0009)}
+.por .ring{position:absolute;inset:0;border-radius:50%;padding:3px;background:var(--rim);box-shadow:var(--glow)}
+.por img{width:100%;height:100%;border-radius:50%;object-fit:cover;background:#222}
+.lv{position:absolute;left:-8px;bottom:-8px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:2.5px solid transparent;
+  background:var(--lv-bg) padding-box,var(--rim) border-box;font:700 16px/1 var(--f-label);color:var(--lv-fg);box-shadow:0 2px 5px #000a}
+.vit{display:flex;flex-direction:column;gap:3px;padding-top:4px;width:196px}
+.nmrow{display:flex;align-items:center;gap:6px;height:28px;padding-left:6px}
+.nm{font:700 18px/1 var(--f-name);text-shadow:0 0 3px #000,0 2px 3px #000;white-space:nowrap}
+.buff{width:26px;height:26px;border-radius:7px;overflow:hidden;position:relative;border:1.5px solid transparent;background:linear-gradient(#000,#000) padding-box,var(--rim) border-box;box-shadow:0 0 8px #0008}
+.buff img{width:100%;height:100%}
+.buff b{position:absolute;left:0;right:0;bottom:0;font:700 9.5px/11px var(--f-label);text-align:center;background:#000b;display:none}
+.bw{padding:2px;background:var(--rim);clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+.bar{position:relative;height:18px;background:#0b0b0f;clip-path:polygon(0 0,100% 0,calc(100% - 11px) 100%,0 100%)}
+.bar i{position:absolute;inset:0 auto 0 0}
+.bar i::after{content:"";position:absolute;left:0;right:0;top:1px;height:35%;background:linear-gradient(#ffffff70,#ffffff10);border-radius:2px}
+.bar span{position:relative;display:block;padding-right:10px;text-align:center;font:700 14px/18px var(--f-label);letter-spacing:.3px;text-shadow:0 0 2px #000,0 1px 2px #000}
+.hp i{background:var(--hp)} .mp i{background:var(--mp)}
+.bw.mpw{width:92%}
+.bar.mp{height:16px}.bar.mp span{line-height:16px;font-size:13px}
+.xpw{display:flex;align-items:center;gap:6px;width:84%;padding-left:2px}
+.xpb{flex:1;height:6px;border-radius:3px;background:#000b;box-shadow:0 0 0 1px #ffffff30;overflow:hidden}
+.xpb i{display:block;height:100%;width:63.4%;background:var(--xp)}
+.xpw .lbl{font-size:12px}
+
+/* --- 2. Fila superior de accesos (cluster-icons + extras) --- */
+.row{position:absolute;top:0;right:calc(var(--mm) + 12px);display:flex}
+.rb{width:60px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.rb .ob{width:50px;height:50px}
+
+/* --- 3. Minimapa (.minimap) --- */
+.hud .mm{position:absolute;top:0;right:0;width:var(--mm);height:var(--mm);border-radius:50%;padding:4px;background:var(--rim);box-shadow:var(--glow),0 4px 10px #000a}
+.mm .map{position:relative;width:100%;height:100%;border-radius:50%;overflow:hidden;
+  background:linear-gradient(35deg,transparent 46%,#c9b98a66 47% 52%,transparent 53%),linear-gradient(-60deg,transparent 40%,#c9b98a55 41% 45%,transparent 46%),
+  radial-gradient(circle at 30% 70%,#3d6b3d 0 18%,transparent 19%),radial-gradient(circle at 75% 30%,#3a5f7a 0 14%,transparent 15%),#4b5a35;box-shadow:inset 0 0 14px #000}
+.mm .me{position:absolute;left:50%;top:52%;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:13px solid #fff;transform:translate(-50%,-50%);filter:drop-shadow(0 0 2px #000)}
+.mm .dot{position:absolute;width:7px;height:7px;border-radius:50%;background:#ff4d4d;box-shadow:0 0 0 1px #000}
+.mm .dot.p{background:#4fe3ff}
+.mm .zone{position:absolute;left:0;right:0;bottom:12%;text-align:center;font:700 12px/1 var(--f-label)}
+.mm .n{position:absolute;left:50%;top:-6px;transform:translateX(-50%);width:20px;height:20px;border-radius:50%;background:var(--lv-bg);color:var(--lv-fg);font:700 11px/20px var(--f-label);text-align:center;box-shadow:0 0 0 2px #0008}
+
+/* --- 4. Objetivo (.target-frame) --- */
+.tf{position:absolute;top:78px;left:50%;transform:translateX(-50%);width:230px;text-align:center;transition:filter .2s}
+.hud.locked .tf{filter:drop-shadow(0 0 8px #ff4d4d)}
+.tf .lbl{font-size:15px;display:block;margin-bottom:4px}
+.tf .lbl small{font-size:12px;color:#ffd0d0;margin-left:4px}
+.tf .bw{clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 50%,calc(100% - 8px) 100%,8px 100%,0 50%)}
+.tf .bar{height:14px;clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 50%,calc(100% - 7px) 100%,7px 100%,0 50%)}
+.tf .bar span{font-size:12px;line-height:14px;padding:0}
+
+/* --- 5. Columna izquierda: Grupo / Mensajes / Gremio --- */
+.col{position:absolute;left:0;top:100px;display:flex;flex-direction:column;gap:10px}
+.col .ob{width:48px;height:48px}
+
+/* --- 6. Joystick virtual --- */
+.joy{position:absolute;left:60px;bottom:8px;width:120px;height:120px;border-radius:50%;touch-action:none;
+  background:radial-gradient(circle,#ffffff14 0 55%,#ffffff22 56% 60%,#ffffff10 61%);box-shadow:inset 0 0 0 2px #ffffff40,0 0 18px #ffffff22}
+.joy .ar{position:absolute;width:0;height:0;border:7px solid transparent;opacity:.7}
+.joy .ar.u{left:50%;top:9px;transform:translateX(-50%);border-bottom:9px solid #fff;border-top:0}
+.joy .ar.d{left:50%;bottom:9px;transform:translateX(-50%);border-top:9px solid #fff;border-bottom:0}
+.joy .ar.l{top:50%;left:9px;transform:translateY(-50%);border-right:9px solid #fff;border-left:0}
+.joy .ar.r{top:50%;right:9px;transform:translateY(-50%);border-left:9px solid #fff;border-right:0}
+.knob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;
+  background:radial-gradient(circle at 40% 35%,#ffffffcc,#c9ced8 40%,#7d8494 100%);box-shadow:0 4px 10px #0009,inset 0 -3px 6px #0005;transition:transform .12s}
+.joy.drag .knob{transition:none}
+
+/* --- 7. Chat (.chat-panel) --- */
+.chat{position:absolute;left:196px;right:331px;bottom:10px;font:500 14px/1.45 var(--f-label);pointer-events:auto;padding:4px 6px;border-radius:8px}
+.chat p{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 0 2px #000,0 1px 2px #000}
+.chat .t{color:#cfd3da;font-size:12.5px;margin-right:4px}
+.chat .sys{color:#ffe14d;font-weight:700}.chat .wor{color:#7dff6b;font-weight:700}.chat .par{color:#6bb8ff;font-weight:700}.chat .who{color:#4fe3ff}
+
+/* --- 8. Abanico de habilidades (.bar-tray) — iconos del propio juego --- */
+.fan{position:absolute;right:0;bottom:0;width:340px;height:300px}
+.hud .f{position:absolute;right:calc(var(--x) - var(--z)/2);bottom:calc(var(--y) - var(--z)/2);width:var(--z);height:var(--z)}
+.f.main{--x:46px;--y:46px;--z:84px}
+.f.a1{--x:150px;--y:118px;--z:54px}.f.a2{--x:222px;--y:74px;--z:54px}.f.a3{--x:292px;--y:34px;--z:54px}
+.f.c4{--x:30px;--y:126px;--z:54px}.f.c5{--x:30px;--y:190px;--z:54px}.f.s6{--x:104px;--y:240px;--z:54px}
+.f.pot{--x:140px;--y:34px;--z:50px}.f.lock{--x:100px;--y:170px;--z:48px}
+.f.swap{--x:204px;--y:166px;--z:48px}.f.page{--x:278px;--y:122px;--z:48px}
+.hud .sl{display:block;border-radius:50%;border:3px solid transparent;background:linear-gradient(#111,#111) padding-box,var(--rim) border-box;box-shadow:var(--glow),0 3px 6px #0009;transition:transform .08s}
+.sl:active{transform:scale(.92)}
+.sl .im{position:absolute;inset:0;border-radius:50%;overflow:hidden}
+.sl .im img{width:100%;height:100%;object-fit:cover}
+.sl .k{position:absolute;right:-4px;top:-4px;z-index:3;width:20px;height:20px;border-radius:50%;background:var(--lv-bg);color:var(--lv-fg);font:700 12px/20px var(--f-label);text-align:center;display:none}
+.sl .q{position:absolute;right:-2px;bottom:-4px;z-index:3;font:700 15px/1 var(--f-label);text-shadow:0 0 2px #000,0 1px 2px #000,1px 0 1px #000,-1px 0 1px #000}
+.sl .cd{position:absolute;inset:0;border-radius:50%;z-index:2;pointer-events:none;display:grid;place-items:center;font:700 20px var(--f-label);text-shadow:0 1px 3px #000;
+  background:conic-gradient(#000b calc(var(--p,0)*1%),transparent 0);opacity:0}
+.sl.cool .cd{opacity:1}
+.hud .f.main.sl{border-width:4px}
+.f.main::before{content:"";position:absolute;inset:-9px;z-index:-1;background:var(--rim);
+  clip-path:polygon(50% 0,57% 9%,68% 4%,71% 15%,82% 12%,82% 23%,94% 25%,90% 35%,100% 42%,92% 50%,100% 58%,90% 65%,94% 75%,82% 77%,82% 88%,71% 85%,68% 96%,57% 91%,50% 100%,43% 91%,32% 96%,29% 85%,18% 88%,18% 77%,6% 75%,10% 65%,0 58%,8% 50%,0 42%,10% 35%,6% 25%,18% 23%,18% 12%,29% 15%,32% 4%,43% 9%);filter:drop-shadow(0 0 8px var(--glowc))}
+.hud .sl.empty{background:linear-gradient(#0008,#0008) padding-box,var(--rim) border-box;opacity:.75}
+.sl.empty .im{display:grid;place-items:center;font:600 26px/1 var(--f-label);color:#fff9}
+.hud:not(.alt) .setb{display:none}.hud.alt .seta{display:none}
+.f.ob svg.ic{width:58%;height:58%}
+.f.page .lbl{font-size:15px}
+.f.lock.on{box-shadow:0 0 0 3px #ff4d4d,0 0 18px #ff4d4d}
+
+/* --- 9. Menú «Más» (.menu-popup → panel táctil) --- */
+.sheet-bg{position:absolute;inset:0;z-index:20;background:#000a;opacity:0;pointer-events:none;transition:opacity .2s}
+.sheet{position:absolute;z-index:21;top:0;right:0;bottom:0;width:min(460px,60%);display:flex;flex-direction:column;gap:12px;
+  padding:calc(var(--sat) + 14px) calc(var(--sar) + 16px) calc(var(--sab) + 14px) 18px;transform:translateX(105%);transition:transform .25s;
+  background:var(--sheet);box-shadow:-10px 0 40px #000a;border-left:3px solid var(--rimc)}
+.hud.menu-open .sheet{transform:none}.hud.menu-open .sheet-bg{opacity:1;pointer-events:auto}
+.sheet header{display:flex;align-items:center;justify-content:space-between}
+.sheet h4{margin:0;font:700 22px var(--f-name);color:var(--title)}
+.sheet .close{width:48px;height:48px;flex:none}.sheet .close .ob{width:48px;height:48px}
+.sheet .grid{scrollbar-width:thin;scrollbar-color:var(--rimc) transparent}
+.sheet .grid{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:14px 8px;align-content:start;padding:4px 2px}
+.mi{display:flex;flex-direction:column;align-items:center;gap:5px}
+.mi .ob{width:52px;height:52px}
+.mi .lbl{white-space:normal;text-align:center;line-height:1.1}
+
+/* ---------- VERTICAL ---------- */
+@container hud (orientation: portrait){
+  .hud{--mm:80px}
+  .vit{width:180px}
+  .row{left:0;right:0;top:100px;justify-content:space-between}
+  .rb{width:58px}
+  .tf{top:180px}
+  .col{top:248px}
+  .chat{left:62px;right:0;top:250px;bottom:auto;white-space:normal}
+  .joy{left:0;bottom:190px}
+  .sheet{top:auto;left:0;width:auto;height:min(70%,560px);transform:translateY(105%);border-left:0;border-top:3px solid var(--rimc);border-radius:22px 22px 0 0;
+    padding:16px calc(var(--sar) + 16px) calc(var(--sab) + 16px) calc(var(--sal) + 16px)}
+  .sheet .grid{grid-template-columns:repeat(4,1fr)}
+}
+/* ---------- ESCRITORIO (ratón + teclado) ---------- */
+@container hud (min-width: 1000px) and (min-height: 600px){
+  .hud{--m:16px;--mm:140px}
+  .joy{display:none}
+  .chat{left:64px;right:auto;width:420px;bottom:10px}
+  .sl .k{display:block}
+  .sheet{width:420px}
+}
+
+/* ======================= IDEA A · ORO HEROICO =======================
+   La más fiel a tu referencia: aros dorados, iconos ilustrados a color,
+   halo blanco suave, barras rojo/azul con brillo. */
+.t-gold{--f-label:"Barlow Condensed",system-ui,sans-serif;--f-name:"Barlow Condensed",system-ui,sans-serif;
+  --rim:linear-gradient(160deg,#fff3c4 0%,#e0ad48 30%,#8a5a1c 60%,#f5d27a 85%,#a8742a 100%);--rimc:#c99a3c;
+  --orb:radial-gradient(circle at 50% 30%,#55555f,#22222a 62%,#141418);--ic1:#f3e6c8;--ic2:#e3a73a;
+  --glow:0 0 14px #ffffff3d;--glowc:#ffe7a0aa;
+  --hp:linear-gradient(#ff8080,#e52222 48%,#a00f0f);--mp:linear-gradient(#86c0ff,#2274e6 48%,#0f3f9c);--xp:linear-gradient(90deg,#ffd76a,#ffb31a);
+  --lv-bg:radial-gradient(circle at 50% 35%,#3a2a12,#1a1208);--lv-fg:#ffe08a;
+  --sheet:linear-gradient(#24242c,#15151a);--title:#ffe08a}
+.t-gold .ob[data-i=helm]{--ic1:#dfe3ea;--ic2:#59606e}
+.t-gold .ob[data-i=bag]{--ic1:#c4884a;--ic2:#7a4a1e}
+.t-gold .ob[data-i=book]{--ic1:#6fa3ff;--ic2:#ffd76a}
+.t-gold .ob[data-i=scroll]{--ic1:#f1dfb5;--ic2:#b0402e}
+.t-gold .ob[data-i=shop]{--ic1:#f4f0e6;--ic2:#d63a3a}
+.t-gold .ob[data-i=gear],.t-gold .ob[data-i=keys]{--ic1:#cfd3da;--ic2:#4b5563}
+.t-gold .ob[data-i=more]{--ic1:#ffd76a;--ic2:#ffffff}
+.t-gold .ob[data-i=party]{--ic1:#eef0f5;--ic2:#a9b3c4}
+.t-gold .ob[data-i=mail]{--ic1:#f3e6c8;--ic2:#c88a2e}
+.t-gold .ob[data-i=guild]{--ic1:#c0392b;--ic2:#ffd76a}
+.t-gold .ob[data-i=target]{--ic1:#e8edf3;--ic2:#ff5050}
+.t-gold .ob[data-i=flask]{--ic1:#9be8c8;--ic2:#7b4dd6}
+.t-gold .ob[data-i=power]{--ic1:#ffd76a;--ic2:#ffffff}
+.t-gold .ob[data-i=trophy]{--ic1:#ffcf4a;--ic2:#b07a12}
+.t-gold .ob[data-i=paw]{--ic1:#f0b27a;--ic2:#fff2e0}
+
+/* ======================= IDEA B · CRISTAL ARCANO =======================
+   Plata helada y zafiro, iconos monocromos luminosos, brillo cian. */
+.t-ice{--f-label:"Saira Condensed",system-ui,sans-serif;--f-name:"Saira Condensed",system-ui,sans-serif;
+  --rim:linear-gradient(160deg,#f6fcff 0%,#a9d2f0 30%,#3e6487 60%,#d8f1ff 85%,#5c86ad 100%);--rimc:#8fc1e6;
+  --orb:radial-gradient(circle at 50% 28%,#24406a,#0d1b33 62%,#070f1e);--ic1:#e9f6ff;--ic2:#5fe1ff;
+  --glow:0 0 16px #5fe1ff55;--glowc:#5fe1ffaa;
+  --hp:linear-gradient(#ff9bbb,#e0245e 50%,#8c0f3a);--mp:linear-gradient(#9ee0ff,#1e8fe0 50%,#0d4a8a);--xp:linear-gradient(90deg,#5fe1ff,#b48cff);
+  --lv-bg:radial-gradient(circle at 50% 35%,#1d3a63,#0a1428);--lv-fg:#bff3ff;
+  --sheet:linear-gradient(#0f1d36f2,#070e1ef2);--title:#bff3ff}
+.t-ice .nm{color:#e9f6ff;text-shadow:0 0 8px #5fe1ff88,0 2px 3px #000}
+.t-ice .scene{filter:hue-rotate(185deg) saturate(.7) brightness(.8)}
+.t-ice .badge{background:linear-gradient(#ff6fa0,#d4145a)}
+
+/* ======================= IDEA C · JADE IMPERIAL =======================
+   Ruta de la seda: orbes de jade, filigrana dorada y laca roja. */
+.t-jade{--f-label:Oswald,system-ui,sans-serif;--f-name:Cinzel,Georgia,serif;
+  --rim:linear-gradient(160deg,#fff0b8 0%,#d6a640 30%,#7d5418 58%,#e9c46a 82%,#9a6a20 100%);--rimc:#c9973a;
+  --orb:radial-gradient(circle at 50% 28%,#2e8a6a,#0f3d30 62%,#08251d);--ic1:#f7ecd0;--ic2:#e2483c;
+  --glow:0 0 14px #78e6b455;--glowc:#ffd27aaa;
+  --hp:linear-gradient(#ff9a7a,#c62828 50%,#7a1010);--mp:linear-gradient(#9fb4ff,#3a4fc6 50%,#1d2770);--xp:linear-gradient(90deg,#7fe0b0,#e9c46a);
+  --lv-bg:radial-gradient(circle at 50% 35%,#b3262e,#5e0f14);--lv-fg:#fff0c4;
+  --sheet:linear-gradient(#123a2ef2,#0a221bf2);--title:#ffe4a0}
+.t-jade .nm{color:#fff0c4;font-size:17px}
+.t-jade .lbl{font-weight:500;letter-spacing:.4px}
+.t-jade .scene{filter:saturate(.8) sepia(.15)}
+.t-jade .badge{background:linear-gradient(#e2483c,#8e1616);border-color:#ffe4a0}
+
+/* ================= SUPERPOSICIÓN DE REVISIÓN ================= */
+.guides{position:absolute;inset:0;z-index:40;pointer-events:none;display:none}
+.show-guides .guides{display:block}
+.guides .sa{position:absolute;background:repeating-linear-gradient(45deg,#ff3b3b55 0 6px,transparent 6px 12px)}
+.guides .sa.t{left:0;right:0;top:0;height:var(--sat)}.guides .sa.b{left:0;right:0;bottom:0;height:var(--sab)}
+.guides .sa.l{top:0;bottom:0;left:0;width:var(--sal)}.guides .sa.r{top:0;bottom:0;right:0;width:var(--sar)}
+.guides .th{position:absolute;border-radius:50%;background:radial-gradient(circle,#3bff8a40 0 55%,#ffd23b26 56% 80%,transparent 81%)}
+.guides .th.R{width:620px;height:620px;right:-310px;bottom:-310px}
+.guides .th.L{width:520px;height:520px;left:-260px;bottom:-260px}
+.show-guides .hud button{outline:2px dashed #3bff8a;outline-offset:2px}
+@container hud (orientation: portrait){.guides .th.R{width:760px;height:760px;right:-380px;bottom:-380px}.guides .th.L{bottom:-60px}}
+@container hud (min-width: 1000px) and (min-height: 600px){.guides .th{display:none}}
+.legend{display:none;gap:14px;flex-wrap:wrap;font-size:13px;color:#b8c0cf;margin-top:12px}
+.show-guides .legend{display:flex}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+</style>
+</head>
+<body>
+<!-- ================= ICONOS VECTORIALES (no son de habilidades) ================= -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-helm" viewBox="0 0 48 48"><path d="M24 5C14.5 5 9 12.5 9 21v9.5c0 1.7.9 3.2 2.4 4L17 37.5V43h14v-5.5l5.6-3c1.5-.8 2.4-2.3 2.4-4V21C39 12.5 33.5 5 24 5z" fill="currentColor"/><path d="M13 21.5h22v5h-8v12.5h-6V26.5h-8z" style="fill:var(--ic2)"/><path d="M22.5 5.5h3V17h-3z" style="fill:var(--ic2)"/></symbol>
+ <symbol id="i-bag" viewBox="0 0 48 48"><path d="M18 13V10a6 6 0 0 1 12 0v3" fill="none" stroke="currentColor" stroke-width="3.5"/><rect x="9" y="12" width="30" height="31" rx="8" fill="currentColor"/><path d="M9 19c5 3.5 25 3.5 30 0v4c-5 3.5-25 3.5-30 0z" style="fill:var(--ic2)"/><rect x="15" y="27" width="18" height="11" rx="3" style="fill:var(--ic2)"/><rect x="22" y="25" width="4" height="6" rx="1.5" fill="currentColor"/></symbol>
+ <symbol id="i-book" viewBox="0 0 48 48"><path d="M5 11c7-2.5 13.5-1.5 19 2.5 5.5-4 12-5 19-2.5v28c-7-2.5-13.5-1.5-19 2.5-5.5-4-12-5-19-2.5z" fill="currentColor"/><path d="M22.5 13.5h3v27h-3z" style="fill:var(--ic2)"/><path d="M33 16l1.8 3.7 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z" style="fill:var(--ic2)"/><path d="M9 19c3.5-.8 7-.4 10 1M9 25c3.5-.8 7-.4 10 1M9 31c3.5-.8 7-.4 10 1" fill="none" style="stroke:var(--ic2)" stroke-width="2" stroke-linecap="round"/></symbol>
+ <symbol id="i-scroll" viewBox="0 0 48 48"><path d="M13 9h22a5 5 0 0 1 5 5v1h-6v23a5 5 0 0 1-5 5H11a5 5 0 0 1-5-5v-2h6V13a4 4 0 0 1 1-4z" fill="currentColor"/><path d="M35 9a5 5 0 0 1 5 5v2H30v-2a5 5 0 0 1 5-5z" style="fill:var(--ic2)"/><path d="M17 18h12M17 24h12M17 30h8" style="stroke:var(--ic2)" stroke-width="2.6" stroke-linecap="round"/></symbol>
+ <symbol id="i-shop" viewBox="0 0 48 48"><rect x="9" y="20" width="30" height="22" rx="3" fill="currentColor"/><path d="M4 20 9 8h30l5 12a4 4 0 0 1-8 0 4 4 0 0 1-8 0 4 4 0 0 1-8 0 4 4 0 0 1-8 0 4 4 0 0 1-8 0z" style="fill:var(--ic2)"/><path d="M15 8h5l-4 12h-4zM22 8h4v12h-4zM28 8h5l3 12h-4z" fill="currentColor" opacity=".55"/><rect x="20" y="29" width="8" height="13" rx="1.5" style="fill:var(--ic2)"/></symbol>
+ <symbol id="i-gear" viewBox="0 0 48 48"><g fill="currentColor"><circle cx="24" cy="24" r="13"/><rect x="20.5" y="4" width="7" height="9" rx="1.5"/><rect x="20.5" y="4" width="7" height="9" rx="1.5" transform="rotate(45 24 24)"/><rect x="20.5" y="4" width="7" height="9" rx="1.5" transform="rotate(90 24 24)"/><rect x="20.5" y="4" width="7" height="9" rx="1.5" transform="rotate(135 24 24)"/><rect x="20.5" y="4" width="7" height="9" rx="1.5" transform="rotate(180 24 24)"/><rect x="20.5" y="4" width="7" height="9" rx="1.5" transform="rotate(225 24 24)"/><rect x="20.5" y="4" width="7" height="9" rx="1.5" transform="rotate(270 24 24)"/><rect x="20.5" y="4" width="7" height="9" rx="1.5" transform="rotate(315 24 24)"/></g><circle cx="24" cy="24" r="5.5" style="fill:var(--ic2)"/></symbol>
+ <symbol id="i-more" viewBox="0 0 48 48"><rect x="8" y="8" width="14" height="14" rx="4" fill="currentColor"/><rect x="26" y="8" width="14" height="14" rx="4" fill="currentColor"/><rect x="8" y="26" width="14" height="14" rx="4" fill="currentColor"/><rect x="26" y="26" width="14" height="14" rx="4" style="fill:var(--ic2)"/></symbol>
+ <symbol id="i-party" viewBox="0 0 48 48"><circle cx="17" cy="16" r="6.5" fill="currentColor"/><circle cx="32" cy="17" r="5.5" style="fill:var(--ic2)"/><path d="M4 38c0-8 6-12 13-12s13 4 13 12z" fill="currentColor"/><path d="M27 27.5c1.6-.9 3.3-1.5 5-1.5 6 0 12 3.5 12 11H33c0-4-2-7.4-6-9.5z" style="fill:var(--ic2)"/></symbol>
+ <symbol id="i-mail" viewBox="0 0 48 48"><rect x="6" y="11" width="36" height="26" rx="4" fill="currentColor"/><path d="M8 14l16 12 16-12" fill="none" style="stroke:var(--ic2)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+ <symbol id="i-guild" viewBox="0 0 48 48"><path d="M24 4l16 6v11c0 10.5-6.5 18-16 22.5C14.5 39 8 31.5 8 21V10z" fill="currentColor"/><path d="M24 12l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6-4.4-4.2 6-.8z" style="fill:var(--ic2)"/></symbol>
+ <symbol id="i-target" viewBox="0 0 48 48"><circle cx="24" cy="24" r="12" fill="none" stroke="currentColor" stroke-width="3"/><path d="M24 4v10M24 34v10M4 24h10M34 24h10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="24" r="3.5" style="fill:var(--ic2)"/></symbol>
+ <symbol id="i-swap" viewBox="0 0 48 48"><path d="M10 17h26l-6-6M38 31H12l6 6" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="i-power" viewBox="0 0 48 48"><path d="M15 12.5a15 15 0 1 0 18 0" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M24 6v16" style="stroke:var(--ic2)" stroke-width="4" stroke-linecap="round"/></symbol>
+ <symbol id="i-flask" viewBox="0 0 48 48"><path d="M19 6h10v4h-1v9l11 17a4 4 0 0 1-3.4 6H12.4A4 4 0 0 1 9 36l11-17v-9h-1z" fill="currentColor"/><path d="M14 31h20l3.4 5.4A1.5 1.5 0 0 1 36 39H12a1.5 1.5 0 0 1-1.3-2.3z" style="fill:var(--ic2)"/></symbol>
+ <symbol id="i-hammer" viewBox="0 0 48 48"><rect x="21" y="14" width="6" height="30" rx="2" transform="rotate(35 24 29)" fill="currentColor"/><rect x="10" y="6" width="24" height="11" rx="3" transform="rotate(35 22 11.5)" style="fill:var(--ic2)"/></symbol>
+ <symbol id="i-search" viewBox="0 0 48 48"><circle cx="21" cy="21" r="11" fill="none" stroke="currentColor" stroke-width="4"/><path d="M29 29l11 11" style="stroke:var(--ic2)" stroke-width="5" stroke-linecap="round"/></symbol>
+ <symbol id="i-bolt" viewBox="0 0 48 48"><path d="M27 4 10 27h11l-3 17 20-25H26z" fill="currentColor"/><path d="M27 4 21 27h0L10 27z" style="fill:var(--ic2)" opacity=".6"/></symbol>
+ <symbol id="i-macro" viewBox="0 0 48 48"><path d="M12 21a12 12 0 0 1 21-6l3-3v10H26l3.5-3.5A8 8 0 0 0 16 21z" fill="currentColor"/><path d="M36 27a12 12 0 0 1-21 6l-3 3V26h10l-3.5 3.5A8 8 0 0 0 32 27z" style="fill:var(--ic2)"/></symbol>
+ <symbol id="i-keys" viewBox="0 0 48 48"><rect x="5" y="13" width="38" height="22" rx="4" fill="currentColor"/><g style="fill:var(--ic2)"><rect x="10" y="18" width="5" height="4" rx="1"/><rect x="18" y="18" width="5" height="4" rx="1"/><rect x="26" y="18" width="5" height="4" rx="1"/><rect x="34" y="18" width="4" height="4" rx="1"/><rect x="14" y="27" width="20" height="4" rx="1"/></g></symbol>
+ <symbol id="i-paw" viewBox="0 0 48 48"><ellipse cx="24" cy="32" rx="10" ry="8.5" fill="currentColor"/><g style="fill:var(--ic2)"><ellipse cx="11" cy="21" rx="4" ry="5"/><ellipse cx="19" cy="13" rx="4" ry="5.5"/><ellipse cx="29" cy="13" rx="4" ry="5.5"/><ellipse cx="37" cy="21" rx="4" ry="5"/></g></symbol>
+ <symbol id="i-cart" viewBox="0 0 48 48"><path d="M5 10h6l5 20h21l4-14H13" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="19" cy="37" r="3.5" style="fill:var(--ic2)"/><circle cx="34" cy="37" r="3.5" style="fill:var(--ic2)"/></symbol>
+ <symbol id="i-coins" viewBox="0 0 48 48"><path d="M6 27v6c0 3 5.4 5 12 5s12-2 12-5v-6z" fill="currentColor"/><ellipse cx="18" cy="27" rx="12" ry="5" style="fill:var(--ic2)"/><path d="M18 15v6c0 3 5.4 5 12 5s12-2 12-5v-6z" fill="currentColor"/><ellipse cx="30" cy="15" rx="12" ry="5" style="fill:var(--ic2)"/></symbol>
+ <symbol id="i-chart" viewBox="0 0 48 48"><rect x="8" y="26" width="7" height="14" rx="1.5" fill="currentColor"/><rect x="20" y="18" width="7" height="22" rx="1.5" fill="currentColor"/><rect x="32" y="9" width="7" height="31" rx="1.5" style="fill:var(--ic2)"/></symbol>
+ <symbol id="i-gavel" viewBox="0 0 48 48"><rect x="12" y="7" width="20" height="10" rx="2.5" transform="rotate(-40 22 12)" fill="currentColor"/><rect x="20.5" y="14" width="5" height="26" rx="2" transform="rotate(-40 23 27)" style="fill:var(--ic2)"/><rect x="6" y="38" width="22" height="5" rx="2" fill="currentColor"/></symbol>
+ <symbol id="i-trophy" viewBox="0 0 48 48"><path d="M14 6h20v10a10 10 0 0 1-20 0z" fill="currentColor"/><path d="M14 9H7v3a7 7 0 0 0 7 7M34 9h7v3a7 7 0 0 1-7 7" fill="none" stroke="currentColor" stroke-width="3"/><rect x="21" y="25" width="6" height="8" style="fill:var(--ic2)"/><rect x="14" y="33" width="20" height="7" rx="2" fill="currentColor"/></symbol>
+ <symbol id="i-news" viewBox="0 0 48 48"><rect x="7" y="8" width="34" height="32" rx="4" fill="currentColor"/><g style="fill:var(--ic2)"><rect x="12" y="13" width="24" height="6" rx="1.5"/><rect x="12" y="23" width="11" height="12" rx="1.5"/><rect x="26" y="23" width="10" height="3" rx="1"/><rect x="26" y="29" width="10" height="3" rx="1"/></g></symbol>
+ <symbol id="i-map" viewBox="0 0 48 48"><path d="M5 12l12-5 14 5 12-5v29l-12 5-14-5-12 5z" fill="currentColor"/><path d="M17 7v29M31 12v29" style="stroke:var(--ic2)" stroke-width="2.5"/></symbol>
+ <symbol id="i-close" viewBox="0 0 48 48"><path d="M14 14l20 20M34 14 14 34" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/></symbol>
+</svg>
+
+<div class="app" id="app">
+  <div class="toolbar">
+    <h1>UI v2 · tu distribución</h1>
+    <div class="seg" id="segTheme">
+      <button data-v="t-gold" aria-pressed="true">A · Oro heroico</button>
+      <button data-v="t-ice" aria-pressed="false">B · Cristal arcano</button>
+      <button data-v="t-jade" aria-pressed="false">C · Jade imperial</button>
+      <button data-v="compare" aria-pressed="false">Comparar</button>
+    </div>
+    <div class="seg" id="segDev">
+      <button data-v="land" aria-pressed="true">Móvil horizontal</button>
+      <button data-v="port" aria-pressed="false">Móvil vertical</button>
+      <button data-v="desk" aria-pressed="false">Escritorio</button>
+      <button data-v="full" aria-pressed="false">Pantalla completa</button>
+    </div>
+    <label class="chk"><input type="checkbox" id="optMenu"> Menú «Más» abierto</label>
+    <label class="chk"><input type="checkbox" id="optGuides"> Guías táctiles</label>
+  </div>
+  <div class="main"><div class="stage" id="stage"></div><aside class="side" id="side"></aside></div>
+</div>
+<div id="fullBar"><button data-t="t-gold">A</button><button data-t="t-ice">B</button><button data-t="t-jade">C</button><button id="exitFull">Salir</button></div>
+
+<script>
+const A = '../client/assets/';
+const ic = (id) => `<svg class="ic"><use href="#i-${id}"/></svg>`;
+const orb = (id, extra='') => `<span class="ob" data-i="${id}">${ic(id)}${extra}</span>`;
+
+// Fila superior: accesos principales (funciones reales del juego)
+const ROW = [['helm','Personaje'],['bag','Inventario'],['book','Maestría'],['scroll','Misiones','!'],['shop','Tienda'],['more','Más','3']];
+// Todo lo extra del juego va dentro de «Más»
+const MORE = [['flask','Alquimia'],['hammer','Profesiones'],['search','Buscar grupo'],['bolt','Acciones'],['macro','Macro'],['paw','Mascota'],
+  ['cart','Transportista'],['coins','Intercambio Silk'],['chart','Staking Silk'],['gavel','Subastas'],['trophy','Clasificación'],['news','Novedades'],
+  ['map','Mapa del mundo'],['gear','Opciones'],['keys','Atajos'],['power','Salir']];
+// Iconos de habilidades: los del propio juego (no se rediseñan)
+const SK = {
+  M:'icons/sro_bow_normal_a.png',
+  a:['icons/sro_bow_power_a.png','icons/sro_bow_pierce_a.png','icons/sro_bow_chain_a.png','icons/sro_bow_critical_a.png','icons/sro_bow_area_a.png','icons/sro_bow_call_a.png'],
+  b:['icons/sro_bow_special_a.png','icons/sro_bow_passive_a.png','icons/sro_item_mp_potion_01.png'],
+};
+const POS = ['a1','a2','a3','c4','c5','s6'];
+
+function hudHTML(){
+  const slot = (src,key,pos,cls='') => `<button class="f sl ${pos} ${cls}" data-skill><span class="im"><img src="${A+src}" alt=""></span><span class="k">${key}</span><span class="cd"></span></button>`;
+  let fan = slot(SK.M,'M','main');
+  SK.a.forEach((s,i)=> fan += slot(s, i+1, POS[i], 'seta'));
+  SK.b.forEach((s,i)=> fan += slot(s, i+7, POS[i], 'setb'));
+  [3,4,5].forEach(i=> fan += `<button class="f sl ${POS[i]} setb empty"><span class="im">+</span></button>`);
+  fan += `<button class="f sl pot" data-skill><span class="im"><img src="${A}icons/sro_item_hp_potion_01.png" alt=""></span><span class="k">0</span><span class="q">99</span><span class="cd"></span></button>`;
+  fan += `<button class="f ob lock" data-i="target" data-lock aria-label="Objetivo más cercano">${ic('target')}</button>`;
+  fan += `<button class="f ob swap" data-i="swap" data-swap aria-label="Cambiar 1-6 / 7-0">${ic('swap')}</button>`;
+  fan += `<button class="f ob page" data-i="page" data-page aria-label="Página de la barra"><span class="lbl">F1</span></button>`;
+  const row = ROW.map(([i,l,b])=>`<button class="rb" ${i==='more'?'data-menu':''} aria-label="${l}">${orb(i, b?`<span class="badge">${b}</span>`:'')}<span class="lbl">${l}</span></button>`).join('');
+  const more = MORE.map(([i,l])=>`<button class="mi">${orb(i)}<span class="lbl">${l}</span></button>`).join('');
+  return `
+  <div class="scene"><div class="mnt"></div><div class="mnt b"></div><div class="gnd"></div><div class="hero"></div><div class="mob"></div></div>
+  <div class="safe">
+    <button class="pf" aria-label="Seleccionarte a ti mismo">
+      <span class="por"><span class="ring"><img src="${A}icons/char_ch_man1.png" alt=""></span><span class="lv">85</span></span>
+      <span class="vit">
+        <span class="nmrow"><span class="nm">DiegoEsparza</span>
+          <span class="buff"><img src="${A}icons/sro_bard_musicp_attpoint_a.png" alt=""></span>
+          <span class="buff"><img src="${A}icons/sro_cleric_blessa_str_a.png" alt=""></span></span>
+        <span class="bw"><span class="bar hp"><i style="width:100%"></i><span>HP 9800 / 9800</span></span></span>
+        <span class="bw mpw"><span class="bar mp"><i style="width:100%"></i><span>MP 4200 / 4200</span></span></span>
+        <span class="xpw"><span class="xpb"><i></i></span><span class="lbl">XP 63,4%</span></span>
+      </span>
+    </button>
+    <div class="row">${row}</div>
+    <button class="mm" aria-label="Abrir mapa del mundo"><span class="map"><span class="zone lbl">Jangan</span><span class="dot" style="left:66%;top:38%"></span><span class="dot" style="left:30%;top:60%"></span><span class="dot p" style="left:44%;top:70%"></span><span class="me"></span></span><span class="n">N</span></button>
+    <div class="tf"><span class="lbl">Tigre Azul <small>Nv 84</small></span><span class="bw"><span class="bar hp"><i style="width:36%"></i><span>36%</span></span></span></div>
+    <div class="col">
+      <button aria-label="Grupo">${orb('party')}</button>
+      <button aria-label="Mensajes">${orb('mail','<span class="badge">3</span>')}</button>
+      <button aria-label="Gremio">${orb('guild')}</button>
+    </div>
+    <div class="joy" data-joy><span class="ar u"></span><span class="ar d"></span><span class="ar l"></span><span class="ar r"></span><span class="knob"></span></div>
+    <div class="chat">
+      <p><span class="t">[15:32]</span><span class="sys">Sistema:</span> ¡Bienvenido al servidor!</p>
+      <p><span class="t">[15:33]</span><span class="wor">Mundo:</span> <span class="who">[Ragnar]</span> ¿Alguien para el dragón?</p>
+      <p><span class="t">[15:34]</span><span class="par">Grupo:</span> <span class="who">[Asuna]</span> ¡Vamos por el boss!</p>
+    </div>
+    <div class="fan">${fan}</div>
+  </div>
+  <div class="sheet-bg" data-closemenu></div>
+  <div class="sheet" role="dialog" aria-label="Más opciones">
+    <header><h4>Más opciones</h4><button class="close" data-closemenu aria-label="Cerrar">${orb('close')}</button></header>
+    <div class="grid">${more}</div>
+  </div>
+  <div class="guides"><span class="sa t"></span><span class="sa b"></span><span class="sa l"></span><span class="sa r"></span><span class="th R"></span><span class="th L"></span></div>`;
+}
+
+const INFO = {
+  't-gold':{name:'Idea A · Oro heroico', tag:'La más fiel a tu referencia: aros dorados con puntas, iconos a color, halo blanco y barras rojo/azul con brillo.',
+    sw:[['#E0AD48','Oro'],['#8A5A1C','Bronce'],['#22222A','Orbe'],['#FFF3C4','Brillo'],['#E52222','HP'],['#2274E6','MP'],['#FFB31A','XP'],['#FFFFFF','Texto']],
+    fonts:[['Barlow Condensed 600/700','Etiquetas, números y nombre','Barlow Condensed']],
+    pts:['Cada icono tiene su color (casco plateado, mochila marrón, tienda roja), como en la imagen.','Medallón del retrato y botón de ataque con corona de puntas doradas.','Encaja con la paleta bronce y oro que ya tiene el juego.']},
+  't-ice':{name:'Idea B · Cristal arcano', tag:'Plata helada y zafiro. Iconos monocromos luminosos y halo cian: más mágico y moderno.',
+    sw:[['#A9D2F0','Plata'],['#3E6487','Acero'],['#0D1B33','Orbe'],['#5FE1FF','Brillo'],['#E0245E','HP'],['#1E8FE0','MP'],['#B48CFF','XP'],['#E9F6FF','Texto']],
+    fonts:[['Saira Condensed 600/700','Etiquetas, números y nombre','Saira Condensed']],
+    pts:['Todos los iconos en blanco y cian: lectura instantánea y aspecto limpio.','El brillo cian marca lo que se puede pulsar.','Va bien con un juego nocturno o de magia.']},
+  't-jade':{name:'Idea C · Jade imperial', tag:'Inspirada en la Ruta de la Seda: orbes de jade, filigrana dorada y detalles en laca roja.',
+    sw:[['#2E8A6A','Jade'],['#0F3D30','Jade oscuro'],['#D6A640','Oro'],['#E2483C','Laca'],['#C62828','HP'],['#3A4FC6','MP'],['#7FE0B0','XP'],['#FFF0C4','Texto']],
+    fonts:[['Cinzel 700','Nombre y títulos','Cinzel'],['Oswald 500/600','Etiquetas y números','Oswald']],
+    pts:['Encaja con el mundo del juego (Jangan, Silk, gremios).','Nivel y notificaciones en laca roja: destacan sin chillar.','La más original de las tres frente a otros juegos móviles.']},
+};
+const COMMON = `
+  <h3>Qué hace cada zona</h3><table>
+  <tr><td>Retrato</td><td>Te selecciona; HP, MP, XP y buffs. Nivel en la medalla.</td></tr>
+  <tr><td>Fila superior</td><td>Personaje, Inventario, Maestría, Misiones, Tienda y <b>Más</b> (<code>toggleCharWindow</code>, <code>toggleInvWindow</code>…).</td></tr>
+  <tr><td>Más</td><td>Todo lo demás: Alquimia, Profesiones, Buscar grupo, Acciones, Macro, Mascota, Transportista, Silk, Subastas, Clasificación, Novedades, Mapa, Opciones, Atajos y Salir.</td></tr>
+  <tr><td>Minimapa</td><td>Al tocarlo abre el mapa del mundo.</td></tr>
+  <tr><td>Columna izq.</td><td>Grupo, Mensajes (susurros, con no leídos) y Gremio.</td></tr>
+  <tr><td>Joystick</td><td>Mover al personaje (solo en táctil).</td></tr>
+  <tr><td>Abanico</td><td>M = ataque principal; 1–6 habilidades; ⇄ muestra 7–9; poción = hueco 0; F1 cambia de página.</td></tr>
+  <tr><td>Mira</td><td>Objetivo más cercano (<code>target_nearest</code>).</td></tr></table>
+  <h3>Medidas táctiles</h3><ul><li>Ataque 84 px · habilidades 54 px · resto ≥ 48 px</li><li>Separación ≥ 8 px entre botones del abanico</li><li>Texto ≥ 12 px con contorno para leerse sobre cualquier fondo</li><li>Safe areas respetadas (notch y barra de inicio)</li></ul>
+  <div class="legend"><span><i style="background:#3bff8a66"></i>Zona cómoda del pulgar</span><span><i style="background:#ffd23b55"></i>Alcanzable</span><span><i style="background:repeating-linear-gradient(45deg,#ff3b3b 0 3px,transparent 3px 6px)"></i>Safe area</span><span><i style="outline:2px dashed #3bff8a"></i>Objetivo táctil</span></div>`;
+
+function renderSide(t){
+  const s = document.getElementById('side');
+  if(t==='compare'){ s.innerHTML = `<h2>Comparar A · B · C</h2><p class="tag">Misma distribución (la de tu imagen); cambia la piel.</p>${COMMON}`; return; }
+  const d = INFO[t];
+  s.innerHTML = `<h2>${d.name}</h2><p class="tag">${d.tag}</p>
+  <h3>Paleta</h3><div class="sw">${d.sw.map(([c])=>`<div style="background:${c}"></div>`).join('')}</div>
+  <div class="sw" style="margin-top:2px">${d.sw.map(([c,n])=>`<span>${n}<br>${c}</span>`).join('')}</div>
+  <h3>Tipografía</h3>${d.fonts.map(([n,u,f])=>`<div class="fontrow"><b style="font-family:'${f}',system-ui,sans-serif">DiegoEsparza · HP 9800</b><small>${n} — ${u}</small></div>`).join('')}
+  <h3>Rasgos</h3><ul>${d.pts.map(p=>`<li>${p}</li>`).join('')}</ul>${COMMON}`;
+}
+
+const SIZES = {land:[844,390],port:[390,844],desk:[1280,720]};
+const state = {theme:'t-gold', dev:'land', menu:false, guides:false};
+function makeDevice(theme, dev){
+  const [w,h] = SIZES[dev]; const d = document.createElement('div');
+  d.className = `device ${dev}`; d.style.transformOrigin = '0 0';
+  d.innerHTML = `<div class="screen" style="--w:${w}px;--h:${h}px"><div class="hud ${theme}${state.menu?' menu-open':''}">${hudHTML()}</div></div>`;
+  return d;
+}
+function fit(){
+  const stage = document.getElementById('stage'); const W = stage.clientWidth-40, H = stage.clientHeight-40;
+  stage.querySelectorAll('[data-fit]').forEach(el=>{
+    el.style.transform='none'; const r = el.getBoundingClientRect(); let sc;
+    if(el.dataset.fit==='cmp'){ const wide = W >= H*1.2; sc = wide ? Math.min((W-60)/3/r.width, H/r.height) : Math.min(W/r.width,(H-120)/3/r.height); }
+    else sc = Math.min(W/r.width, H/r.height);
+    sc = Math.min(sc,1); el.style.transform = `scale(${sc})`;
+    el.parentElement.style.width = r.width*sc+'px'; el.parentElement.style.height = r.height*sc+'px';
+  });
+}
+function render(){
+  const stage = document.getElementById('stage');
+  document.body.classList.toggle('full', state.dev==='full');
+  document.getElementById('app').classList.toggle('show-guides', state.guides);
+  document.body.classList.toggle('show-guides', state.guides);
+  stage.innerHTML='';
+  if(state.dev==='full'){
+    const hud = document.createElement('div');
+    hud.className = `hud ${state.theme==='compare'?'t-gold':state.theme}${state.menu?' menu-open':''}`;
+    hud.style.cssText='position:fixed;inset:0'; hud.innerHTML = hudHTML(); stage.appendChild(hud);
+  } else if(state.theme==='compare'){
+    const c = document.createElement('div'); c.className='compare';
+    [['t-gold','A · Oro heroico'],['t-ice','B · Cristal arcano'],['t-jade','C · Jade imperial']].forEach(([t,n])=>{
+      const f = document.createElement('figure'), w = document.createElement('div'); w.className='wrap';
+      const d = makeDevice(t,state.dev); d.dataset.fit='cmp'; w.appendChild(d); f.appendChild(w);
+      const cap = document.createElement('figcaption'); cap.textContent=n; f.appendChild(cap); c.appendChild(f);
+    });
+    stage.appendChild(c);
+  } else {
+    const w = document.createElement('div'); w.className='wrap';
+    const d = makeDevice(state.theme,state.dev); d.dataset.fit='one'; w.appendChild(d); stage.appendChild(w);
+  }
+  renderSide(state.theme);
+  document.querySelectorAll('#fullBar [data-t]').forEach(b=>b.classList.toggle('on', b.dataset.t===state.theme));
+  requestAnimationFrame(fit);
+}
+function seg(id,key){
+  document.getElementById(id).addEventListener('click',e=>{
+    const b = e.target.closest('button'); if(!b) return; state[key]=b.dataset.v;
+    document.querySelectorAll(`#${id} button`).forEach(x=>x.setAttribute('aria-pressed', x===b)); render();
+  });
+}
+seg('segTheme','theme'); seg('segDev','dev');
+document.getElementById('optMenu').onchange = e=>{state.menu=e.target.checked; render();};
+document.getElementById('optGuides').onchange = e=>{state.guides=e.target.checked; render();};
+document.getElementById('exitFull').onclick = ()=>document.querySelector('#segDev [data-v=land]').click();
+document.querySelectorAll('#fullBar [data-t]').forEach(b=>b.onclick=()=>document.querySelector(`#segTheme [data-v=${b.dataset.t}]`).click());
+window.addEventListener('resize', fit);
+
+// --- interacciones de demostración ---
+document.addEventListener('click', e=>{
+  const hud = e.target.closest('.hud'); if(!hud) return;
+  if(e.target.closest('[data-menu]')){ hud.classList.add('menu-open'); return; }
+  if(e.target.closest('[data-closemenu]')){ hud.classList.remove('menu-open'); return; }
+  if(e.target.closest('[data-swap]')){ hud.classList.toggle('alt'); return; }
+  if(e.target.closest('[data-lock]')){ const b=e.target.closest('[data-lock]'); b.classList.toggle('on'); hud.classList.toggle('locked', b.classList.contains('on')); return; }
+  const pg = e.target.closest('[data-page]');
+  if(pg){ const s = pg.querySelector('.lbl'); s.textContent = 'F'+((+s.textContent.slice(1))%4+1); return; }
+  const sk = e.target.closest('[data-skill]');
+  if(sk && !sk.classList.contains('cool')){
+    if(sk.classList.contains('main')) hud.classList.add('locked');
+    const cd = sk.querySelector('.cd'), T = sk.classList.contains('main') ? 700 : 3000, t0 = performance.now();
+    sk.classList.add('cool');
+    (function tick(now){ const p = Math.max(0,1-(now-t0)/T); cd.style.setProperty('--p',p*100);
+      cd.textContent = T>1000 && p>0 ? Math.ceil(p*T/1000) : ''; if(p>0) requestAnimationFrame(tick); else sk.classList.remove('cool'); })(t0);
+  }
+});
+// joystick: el pomo sigue al dedo dentro del círculo y vuelve al centro al soltar
+document.addEventListener('pointerdown', e=>{
+  const joy = e.target.closest('[data-joy]'); if(!joy) return;
+  const knob = joy.querySelector('.knob'); joy.classList.add('drag'); joy.setPointerCapture(e.pointerId);
+  const r = joy.getBoundingClientRect(), sc = r.width / joy.offsetWidth, cx = r.left + r.width/2, cy = r.top + r.height/2, max = 36;
+  const move = ev=>{ let dx=(ev.clientX-cx)/sc, dy=(ev.clientY-cy)/sc; const d=Math.hypot(dx,dy); if(d>max){dx*=max/d;dy*=max/d;} knob.style.transform=`translate(${dx}px,${dy}px)`; };
+  const up = ()=>{ joy.classList.remove('drag'); knob.style.transform=''; joy.removeEventListener('pointermove',move); joy.removeEventListener('pointerup',up); joy.removeEventListener('pointercancel',up); };
+  move(e); joy.addEventListener('pointermove',move); joy.addEventListener('pointerup',up); joy.addEventListener('pointercancel',up);
+});
+if(Math.min(innerWidth,innerHeight) < 600){ state.dev='full'; document.querySelectorAll('#segDev button').forEach(x=>x.setAttribute('aria-pressed', x.dataset.v==='full')); }
+render();
+</script>
+</body>
+</html>

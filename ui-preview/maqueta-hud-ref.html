@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es" class="son-movil son-enjuego epic">
+<head>
+<meta charset="utf-8">
+<title>Maqueta HUD (estructura real del juego)</title>
+<link rel="stylesheet" href="http://localhost:3000/app/index-qNnhyEng.css">
+<link rel="stylesheet" href="http://localhost:3000/movil/movil.css">
+<link rel="stylesheet" href="http://localhost:3000/epic/epic.css">
+<style>
+  body { margin: 0; background: #000; overflow: hidden; }
+  .viewport-stage { position: fixed; inset: 0; }
+  .viewport-box { position: absolute; left: 0; top: 0; transform-origin: 0 0;
+    background: linear-gradient(rgba(0,0,0,.15), rgba(0,0,0,.25)), url("http://localhost:3000/epic/escena/suelo-1k.jpg") center / 140%; }
+</style>
+</head>
+<body>
+<div class="viewport-stage"><div class="viewport-box" id="caja" style="width:1588px;height:720px">
+  <div class="hud-root">
+    <button type="button" class="char-frame k-panel">
+      <div class="k-portrait" style="width:38px;height:38px;border-width:3px"><img src="http://localhost:3000/assets/icons/char_ch_man1.png"></div>
+      <div class="char-masteries"><span><img src="http://localhost:3000/assets/icons/sro_sword_chain_a.png"></span><span><img src="http://localhost:3000/assets/icons/sro_water_cure_a.png"></span></div>
+      <div class="vitals">
+        <div class="who">Eldrin <span class="meta">Lv 84</span></div>
+        <div class="k-bar" data-kind="hp" data-slant="" style="height:11px"><div class="k-bar-fill" style="width:78%"></div><div class="k-bar-text">2,450 / 3,120</div></div>
+        <div class="k-bar" data-kind="mp" data-slant="" style="height:11px"><div class="k-bar-fill" style="width:64%"></div><div class="k-bar-text">980 / 1,530</div></div>
+      </div>
+    </button>
+    <div class="buff-bar"><span class="k-buff-chip"></span></div>
+    <div class="target-frame">
+      <div class="hud-name">Abyssal Behemoth<span class="meta" style="margin-left:8px">Lv 85</span></div>
+      <div class="k-bar" data-kind="hp"><div class="k-bar-fill" style="width:83%"></div><div class="k-bar-text">83,000 / 100,000</div></div>
+    </div>
+    <div class="minimap">
+      <div class="map-quickbar"><button class="map-quick">+</button><button class="map-quick">−</button></div>
+      <div class="zone-label">Jangan</div>
+      <div class="map-wrap" style="position:relative"><canvas width="160" height="160" style="background:url(http://localhost:3000/assets/map/jangan_province.png) 40% 60% / 600%;border-radius:50%"></canvas><div class="map-frame" style="position:absolute"></div></div>
+      <div class="coords"><span>X: 245, Y: 118</span></div>
+    </div>
+    <div class="chat-panel" style="position:absolute">
+      <div class="chat-tabs"><button data-active="">World</button><button>Guild</button><button>Party</button><button>System</button></div>
+      <div class="chat-messages"><div style="color:#7ed67e">[G] Vesper: Need support for raid!</div><div style="color:#e8c66a">[W] Chronos: Boss at 40% Ch 2!</div></div>
+    </div>
+    <div class="bottom-bar">
+      <div class="bar-tray">
+        <div class="slot-row">
+          <div class="bar-slot bar-slot-m k-slot"><span class="k-slot-key">M</span></div>
+          <span class="slot-row-sep"></span>
+          <div class="bar-slot k-slot"><img src="http://localhost:3000/assets/icons/sro_sword_chain_a.png"><span class="k-slot-key">1</span></div>
+          <div class="bar-slot k-slot"><img src="http://localhost:3000/assets/icons/sro_sword_shield_a.png"><span class="k-slot-key">2</span></div>
+          <div class="bar-slot k-slot"><img src="http://localhost:3000/assets/icons/sro_spear_spin_a.png"><span class="k-slot-key">3</span></div>
+          <div class="bar-slot k-slot"><img src="http://localhost:3000/assets/icons/sro_bow_area_a.png"><span class="k-slot-key">4</span></div>
+          <div class="bar-slot k-slot"><img src="http://localhost:3000/assets/icons/sro_water_cure_a.png"><span class="k-slot-key">5</span></div>
+          <div class="bar-slot k-slot"><span class="k-slot-key">6</span></div>
+          <div class="bar-slot k-slot"><span class="k-slot-key">7</span></div>
+          <div class="bar-slot k-slot"><span class="k-slot-key">8</span></div>
+          <div class="bar-slot k-slot"><span class="k-slot-key">9</span></div>
+          <div class="bar-slot k-slot"><span class="k-slot-key">0</span></div>
+          <div class="page-col"><button>▲</button><span class="page-num">F1</span><button>▼</button></div>
+        </div>
+        <div class="bar-cluster">
+          <div class="menu-popup" id="pop"></div>
+          <button type="button" class="menu-toggle"><span>Menu</span></button>
+          <div class="cluster-icons">
+            <button class="k-menubtn" style="width:28px;height:28px"><img src="http://localhost:3000/assets/ui/underbar/ub_new_character.png"></button>
+            <button class="k-menubtn" style="width:28px;height:28px"><img src="http://localhost:3000/assets/ui/underbar/ub_new_skill.png"></button>
+            <button class="k-menubtn" style="width:28px;height:28px"><img src="http://localhost:3000/assets/ui/underbar/ub_new_inventory.png"></button>
+            <button class="k-menubtn" style="width:28px;height:28px"><img src="http://localhost:3000/assets/ui/underbar/ub_new_mall.png"></button>
+          </div>
+        </div>
+        <div class="k-xp-strip"><div class="k-bar-fill" style="width:74%"></div></div>
+        <div class="sp-row"><span class="sp-amount">9,954</span><div class="k-bar sp-strip" data-kind="xp" style="height:5px"><div class="k-bar-fill" style="width:40%"></div></div></div>
+      </div>
+    </div>
+  </div>
+</div></div>
+<div id="son-joy"><div id="son-joy-pomo"></div></div>
+<script>
+  const ops = ["Characteristic","Inventory","Mastery","Alchemy","Professions","Quests","Party","Party Match","Guild","Whispers","Actions","Macro","Pet","Carrier","Item Mall","Jade Exchange","Jade Staking","Auctions","Ranking","What's new","Settings","Shortcuts","Log out"];
+  pop.innerHTML = ops.map(o => `<button type="button">${o}</button>`).join("");
+  const ajustar = () => { const s = innerHeight / 720; caja.style.width = Math.round(innerWidth / s) + "px"; caja.style.transform = `scale(${s})`; };
+  addEventListener("resize", ajustar); ajustar();
+  if (!location.hash.includes("abierto")) pop.remove();
+  for (const [i,t] of ["💬","ℹ"].entries()) { const b=document.createElement("button"); b.className="son-ocultar"; b.textContent=t; b.style.left=(14+i*60)+"px"; b.style.bottom="26px"; document.body.appendChild(b); }
+</script>
+</body>
+</html>

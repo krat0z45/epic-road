@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>SON</title>
+  <!--
+    Lanzador de la APK. Pesa unos KB: el juego (código y recursos) se descarga
+    del servidor y se guarda en el móvil con el sistema de caché del propio
+    juego (service worker + manifest sha256), así que tras la primera partida
+    carga desde el teléfono y cada actualización del servidor llega sola.
+  -->
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: #0b0e13; color: #e8f4ff;
+      font: 16px/1.4 "Segoe UI", Roboto, system-ui, sans-serif; overflow: hidden;
+      -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+    body { display: grid; place-items: center;
+      background: radial-gradient(120% 90% at 50% 0%, #1b2a3c 0%, #0b0e13 60%); }
+    .caja { width: min(440px, 88vw); padding: 26px 26px 22px; border-radius: 22px;
+      background: rgba(8, 12, 20, 0.6); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12), 0 20px 50px rgba(0,0,0,.5); }
+    h1 { margin: 0; font-size: 34px; letter-spacing: 8px; text-align: center; font-weight: 300; }
+    .sub { text-align: center; color: #8fb4d0; font-size: 13px; margin: 2px 0 20px; letter-spacing: 1px; }
+    label { font-size: 13px; color: #9cc3df; }
+    input { width: 100%; margin: 6px 0 14px; padding: 14px; font-size: 16px; border-radius: 12px;
+      border: 0; color: #fff; background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.18);
+      -webkit-user-select: text; user-select: text; }
+    input:focus { outline: none; box-shadow: inset 0 0 0 2px #7fdcff; }
+    button { width: 100%; min-height: 54px; border: 0; border-radius: 14px; font-size: 18px; font-weight: 700;
+      color: #07121c; background: linear-gradient(#e9f8ff, #7fcbee); letter-spacing: 1px; }
+    button:active { filter: brightness(.9); }
+    button:disabled { opacity: .5; }
+    .msg { min-height: 22px; margin-top: 12px; font-size: 14px; text-align: center; color: #9cc3df; }
+    .msg.error { color: #ff8a8a; }
+    .cambiar { display: block; margin: 10px auto 0; background: none; color: #8fb4d0; font-size: 14px;
+      font-weight: 400; min-height: 44px; width: auto; padding: 0 12px; }
+    .oculto { display: none; }
+  </style>
+</head>
+<body>
+  <div class="caja">
+    <h1>SON</h1>
+    <div class="sub">TRADERS &amp; THIEVES</div>
+    <form id="f">
+      <div id="campo">
+        <label for="url">Dirección del servidor</label>
+        <input id="url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false"
+               placeholder="https://tu-servidor.com" />
+      </div>
+      <button id="jugar" type="submit">JUGAR</button>
+      <div id="msg" class="msg"></div>
+      <button id="cambiar" class="cambiar oculto" type="button">Cambiar servidor</button>
+    </form>
+  </div>
+  <script>
+    (() => {
+      // Servidor por defecto (se puede cambiar aquí antes de compilar).
+      const POR_DEFECTO = "";
+      const CLAVE = "son.servidor";
+      const $ = (id) => document.getElementById(id);
+      const url = $("url"), msg = $("msg"), jugar = $("jugar"), cambiar = $("cambiar"), campo = $("campo");
+
+      const normalizar = (v) => {
+        v = (v || "").trim().replace(/\/+$/, "");
+        if (v && !/^https?:\/\//i.test(v)) v = "https://" + v;
+        return v;
+      };
+      const decir = (t, error) => { msg.textContent = t; msg.className = "msg" + (error ? " error" : ""); };
+
+      const entrar = async (base) => {
+        jugar.disabled = true;
+        decir("Conectando…");
+        try {
+          const ctl = new AbortController();
+          const t = setTimeout(() => ctl.abort(), 8000);
+          // Solo comprueba que el servidor responde. «no-cors» evita que la
+          // página de aviso de ngrok (u otro proxy) cuente como error: esa
+          // página se muestra después dentro del juego y se acepta allí.
+          await fetch(base + "/version.json", { mode: "no-cors", cache: "no-store", signal: ctl.signal });
+          clearTimeout(t);
+        } catch (e) {
+          jugar.disabled = false;
+          campo.classList.remove("oculto");
+          cambiar.classList.add("oculto");
+          decir("No se pudo conectar con el servidor. Revisa la dirección y tu conexión.", true);
+          return;
+        }
+        localStorage.setItem(CLAVE, base);
+        decir("Abriendo el juego…");
+        location.replace(base + "/?movil=1");
+      };
+
+      const guardado = localStorage.getItem(CLAVE) || POR_DEFECTO;
+      url.value = guardado;
+      if (guardado) {
+        campo.classList.add("oculto");
+        cambiar.classList.remove("oculto");
+        decir(guardado.replace(/^https?:\/\//, ""));
+      }
+      cambiar.onclick = () => {
+        campo.classList.remove("oculto");
+        cambiar.classList.add("oculto");
+        decir("");
+        url.focus();
+      };
+      $("f").onsubmit = (e) => {
+        e.preventDefault();
+        const base = normalizar(url.value);
+        if (!base) { decir("Escribe la dirección del servidor.", true); return; }
+        entrar(base);
+      };
+    })();
+  </script>
+</body>
+</html>

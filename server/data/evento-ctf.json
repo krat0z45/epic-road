@@ -1,0 +1,69 @@
+{
+  "$comentario": "Evento Captura la Bandera (Epic Road). Los cambios se leen solos, sin reiniciar el servidor. Horario con la hora del PC/VPS. dias: 0=domingo, 1=lunes ... 6=sabado.",
+  "activo": true,
+  "zona": "donwhang_province",
+  "nombreArena": "Desfiladero de Donwhang",
+  "bases": {
+    "rojo": {
+      "x": 5855,
+      "z": 2300
+    },
+    "azul": {
+      "x": 6065,
+      "z": 2300
+    }
+  },
+  "limites": {
+    "minX": 5815,
+    "maxX": 6105,
+    "minZ": 2255,
+    "maxZ": 2345
+  },
+  "salidaEspectadores": {
+    "x": 6150,
+    "z": 2420
+  },
+  "horario": [
+    {
+      "dias": [
+        6
+      ],
+      "hora": "20:00"
+    }
+  ],
+  "inscripcionMin": 5,
+  "duracionMin": 15,
+  "capturasParaGanar": 3,
+  "minJugadoresPorEquipo": 1,
+  "maxJugadoresPorEquipo": 20,
+  "nivelMinimo": 1,
+  "reaparicionSeg": 6,
+  "radioTomarBandera": 5,
+  "radioCaptura": 7,
+  "banderaRegresaSeg": 30,
+  "premios": {
+    "ganador": {
+      "oro": 1000000,
+      "objetos": []
+    },
+    "perdedor": {
+      "oro": 200000,
+      "objetos": []
+    },
+    "empate": {
+      "oro": 500000,
+      "objetos": []
+    },
+    "porCaptura": 100000,
+    "mvp": {
+      "oro": 300000,
+      "objetos": []
+    }
+  },
+  "preparacionSeg": 10,
+  "radioPreparacion": 14,
+  "npcs": [
+    "npc_ch_fortress_official"
+  ],
+  "npcNombre": "Oficial del Evento"
+}

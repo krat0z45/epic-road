@@ -1,0 +1,18 @@
+{
+  "appId": "com.son.movil",
+  "appName": "SON",
+  "webDir": "www",
+  "loggingBehavior": "none",
+  "server": {
+    "androidScheme": "https",
+    "allowNavigation": ["*"],
+    "cleartext": true
+  },
+  "android": {
+    "backgroundColor": "#0b0e13",
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": true,
+    "appendUserAgent": "SONMovil"
+  }
+}

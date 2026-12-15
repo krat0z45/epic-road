@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vista previa UI · 3 temas móviles</title>
+<!-- Fuentes solo para la vista previa. En el juego real se empaquetarían en client/assets/fonts. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Cinzel:wght@700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* =====================================================================
+   PÁGINA DE LA VISTA PREVIA (no forma parte del HUD)
+   ===================================================================== */
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0b0d12;color:#e9ecf2;font:15px/1.45 Inter,system-ui,sans-serif}
+button{font:inherit;color:inherit}
+.app{display:grid;grid-template-rows:auto 1fr;height:100%}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:12px 16px;border-bottom:1px solid #222734;background:#10131a}
+.toolbar h1{font-size:16px;margin:0 8px 0 0;font-weight:700;letter-spacing:.2px}
+.seg{display:inline-flex;background:#191d27;border:1px solid #262b38;border-radius:12px;padding:3px;gap:3px}
+.seg button{border:0;background:transparent;padding:9px 14px;border-radius:9px;cursor:pointer;color:#9aa3b5;font-weight:600;min-height:40px}
+.seg button[aria-pressed=true]{background:#2a3142;color:#fff}
+.chk{display:inline-flex;align-items:center;gap:8px;color:#b8c0cf;cursor:pointer;min-height:40px}
+.chk input{width:18px;height:18px;accent-color:#5b8cff}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:0}
+.stage{position:relative;min-height:0;min-width:0;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:20px}
+.side{border-left:1px solid #222734;background:#10131a;overflow:auto;padding:18px}
+.side h2{margin:0 0 4px;font-size:20px}
+.side .tag{color:#8b93a6;margin:0 0 14px}
+.side h3{font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:#7d8699;margin:18px 0 8px}
+.side ul{margin:0;padding-left:18px;color:#c9cfdb}
+.side li{margin:4px 0}
+.sw{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sw div{border-radius:10px;height:44px;position:relative;border:1px solid #ffffff1a}
+.sw span{display:block;font-size:11px;color:#9aa3b5;margin-top:3px;font-family:ui-monospace,Consolas,monospace}
+.fontrow{background:#171b24;border-radius:10px;padding:10px 12px;margin:6px 0}
+.fontrow b{display:block;font-size:22px;line-height:1.2}
+.fontrow small{color:#8b93a6}
+.note{background:#151a24;border:1px solid #263047;border-radius:10px;padding:10px 12px;color:#b9c3d6;font-size:13px}
+@media (max-width:900px){
+  .main{grid-template-columns:minmax(0,1fr)}
+  .side{border-left:0;border-top:1px solid #222734;max-height:none}
+  .stage{height:70vh}
+}
+
+/* Marcos de dispositivo */
+.device{position:relative;flex:none;width:max-content;transform-origin:center center;border-radius:44px;padding:12px;background:#1b1f29;box-shadow:0 0 0 2px #2b3040,0 30px 80px #000a}
+.device.desk{border-radius:14px;padding:10px 10px 10px}
+.screen{position:relative;width:var(--w);height:var(--h);border-radius:34px;overflow:hidden;background:#000}
+.desk .screen{border-radius:6px}
+/* notch simulado */
+.device.land .screen::after,.device.port .screen::after{content:"";position:absolute;z-index:50;background:#000;pointer-events:none}
+.device.land .screen::after{left:0;top:50%;width:30px;height:160px;transform:translateY(-50%);border-radius:0 22px 22px 0}
+.device.port .screen::after{top:0;left:50%;width:160px;height:32px;transform:translateX(-50%);border-radius:0 0 22px 22px}
+.compare{display:flex;gap:28px;flex-wrap:wrap;max-width:100%;justify-content:center;align-items:flex-start}
+.compare figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:10px}
+.compare figcaption{font-weight:700;color:#c9cfdb}
+.cmp-wrap{position:relative}
+
+/* =====================================================================
+   HUD — ESTRUCTURA COMÚN (mobile-first, responsive con container queries)
+   Los nombres reales del juego aparecen en comentarios:
+   .char-frame, .target-frame, .minimap, .bar-tray, .bar-cluster,
+   .menu-toggle, .menu-popup, .chat-panel, .k-xp-strip
+   ===================================================================== */
+.hud{
+  position:relative;width:100%;height:100%;overflow:hidden;
+  container-type:size;container-name:hud;
+  font-family:var(--font-body);color:var(--text);
+  --sat:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-right,0px);
+  --sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);
+  --m:12px;
+  -webkit-tap-highlight-color:transparent;user-select:none;
+}
+.device.land .hud{--sal:44px;--sar:20px;--sab:16px}
+.device.port .hud{--sat:44px;--sab:30px}
+
+/* Escena de fondo (solo decorativa) */
+.scene{position:absolute;inset:0;background:
+  radial-gradient(120% 70% at 70% 0%,#f8d9a8 0%,#d99b6c 28%,#6f5a7a 55%,#2a3550 100%)}
+.scene .mnt{position:absolute;left:0;right:0;bottom:30%;height:38%;background:#3b4160;clip-path:polygon(0 100%,0 55%,12% 30%,22% 50%,35% 18%,48% 46%,60% 22%,74% 52%,86% 28%,100% 45%,100% 100%)}
+.scene .mnt.b{bottom:26%;height:30%;background:#2b3049;clip-path:polygon(0 100%,0 60%,15% 40%,30% 62%,44% 35%,58% 58%,70% 38%,84% 60%,100% 42%,100% 100%)}
+.scene .gnd{position:absolute;left:0;right:0;bottom:0;height:34%;background:linear-gradient(#5e6b3c,#3c4526 60%,#2e351d)}
+.scene .hero{position:absolute;left:46%;bottom:24%;width:22px;height:52px;border-radius:11px 11px 6px 6px;background:linear-gradient(#e8d3b0,#7a5a3a);box-shadow:0 16px 0 -10px #0006}
+.scene .mob{position:absolute;left:60%;bottom:28%;width:34px;height:30px;border-radius:50% 50% 40% 40%;background:#4a2b2b;box-shadow:0 0 0 3px #ff4a4a88,0 0 18px #ff4a4a66}
+.scene .mob::after{content:"";position:absolute;left:-10px;right:-10px;bottom:-10px;height:12px;border-radius:50%;border:2px solid #ff5b5b;opacity:.8}
+
+.safe{position:absolute;
+  top:calc(var(--sat) + var(--m));right:calc(var(--sar) + var(--m));
+  bottom:calc(var(--sab) + var(--m));left:calc(var(--sal) + var(--m))}
+.hud button{cursor:pointer;-webkit-appearance:none;appearance:none;border:0;margin:0;padding:0;background:none}
+.hud img{display:block;-webkit-user-drag:none}
+
+/* --- Marco del jugador (.char-frame) --- */
+.pf{position:absolute;left:0;top:0;display:flex;align-items:center;gap:10px;width:268px;padding:8px 12px 8px 8px;text-align:left}
+.pf .por{flex:none;width:56px;height:56px;position:relative}
+.pf .por img{width:100%;height:100%;object-fit:cover}
+.pf .lv{position:absolute;right:-6px;bottom:-6px;min-width:26px;height:22px;padding:0 6px;font:700 12px/22px var(--font-num);text-align:center}
+.pf .info{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.pf .nm{font:700 16px/1.1 var(--font-head);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{position:relative;height:16px;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;display:block;transition:width .4s}
+.bar span{position:relative;display:block;text-align:center;font:700 12px/16px var(--font-num);text-shadow:0 1px 2px #000,0 0 3px #000}
+.bar.mp{height:12px}
+.bar.mp span{font-size:11px;line-height:12px}
+.buffs{position:absolute;left:0;top:84px;display:flex;gap:6px}
+.buff{width:30px;height:30px;position:relative;overflow:hidden}
+.buff img{width:100%;height:100%}
+.buff b{position:absolute;left:0;right:0;bottom:0;font:700 10px/12px var(--font-num);text-align:center;background:#000a}
+
+/* --- Objetivo (.target-frame) --- */
+.tf{position:absolute;top:0;left:50%;transform:translateX(-50%);width:220px;padding:8px 12px;text-align:center}
+.tf .nm{font:700 15px/1.2 var(--font-head);margin-bottom:6px;white-space:nowrap}
+.tf .nm small{font:600 12px var(--font-body);opacity:.75;margin-left:6px}
+.tf .bar{height:12px}
+.tf .bar span{font-size:11px;line-height:12px}
+
+/* --- Minimapa (.minimap) --- */
+.mm{position:absolute;top:0;right:0;width:88px;text-align:center}
+.mm .zone{font:700 12px/1.2 var(--font-head);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px #000}
+.mm .map{position:relative;width:88px;height:88px;overflow:hidden;
+  background:
+   radial-gradient(circle at 50% 50%,transparent 0 6px,transparent 7px),
+   linear-gradient(35deg,transparent 46%,#c9b98a55 47% 52%,transparent 53%),
+   linear-gradient(-60deg,transparent 40%,#c9b98a44 41% 45%,transparent 46%),
+   radial-gradient(circle at 30% 70%,#3d6b3d 0 18%,transparent 19%),
+   radial-gradient(circle at 75% 30%,#3a5f7a 0 14%,transparent 15%),
+   #4b5a35}
+.mm .me{position:absolute;left:50%;top:50%;width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:13px solid #fff;transform:translate(-50%,-60%);filter:drop-shadow(0 0 2px #000)}
+.mm .dot{position:absolute;width:7px;height:7px;border-radius:50%;background:#ff4d4d;box-shadow:0 0 0 1px #000}
+.mm .world{position:absolute;right:-6px;bottom:-6px;width:48px;height:48px;display:grid;place-items:center;font-size:20px}
+
+/* --- Botón de menú (.menu-toggle) --- */
+.menu-btn{position:absolute;top:0;right:104px;width:52px;height:52px;display:grid;place-items:center}
+.menu-btn .ham{width:22px;height:16px;position:relative;border-top:3px solid currentColor;border-bottom:3px solid currentColor}
+.menu-btn .ham::after{content:"";position:absolute;left:0;right:0;top:3.5px;border-top:3px solid currentColor}
+.badge{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#ff3b4f;color:#fff;font:800 12px/22px var(--font-body);text-align:center;box-shadow:0 0 0 2px #0008}
+
+/* --- Accesos rápidos (cluster-icons) + chat --- */
+.quick{position:absolute;left:0;bottom:26px;display:flex;gap:12px}
+.qb{width:52px;height:52px;display:grid;place-items:center;position:relative}
+.qb img{width:34px;height:34px}
+.qb .ico{font-size:22px;line-height:1}
+.qb .lbl{display:none}
+
+/* Registro de chat (.chat-panel) */
+.chat{position:absolute;left:0;bottom:92px;width:300px;padding:8px 12px;font-size:13px;line-height:1.45;pointer-events:none}
+.chat p{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000}
+.chat .ch-g{color:var(--chat-guild)} .chat .ch-s{color:var(--chat-sys)} .chat b{color:var(--accent)}
+
+/* --- Barra de habilidades (.bar-tray) --- */
+.skills{position:absolute;right:0;bottom:0;width:280px;height:240px}
+.sk{position:absolute;width:var(--s);height:var(--s);display:block}
+.sk .ic{position:absolute;inset:0;overflow:hidden}
+.sk .ic img{width:100%;height:100%;object-fit:cover}
+.sk .key{position:absolute;z-index:3;font:700 11px/1 var(--font-num);pointer-events:none}
+.sk .qty{position:absolute;z-index:3;right:4px;bottom:3px;font:800 12px/1 var(--font-num);text-shadow:0 1px 2px #000,0 0 2px #000}
+.sk .cd{position:absolute;inset:0;z-index:2;pointer-events:none;display:grid;place-items:center;font:800 18px var(--font-num);color:#fff;text-shadow:0 1px 3px #000;
+  background:conic-gradient(#000b calc(var(--p,0)*1%),transparent 0);opacity:0}
+.sk.cool .cd{opacity:1}
+/* abanico alrededor del botón principal (pulgar derecho); separación ≥ 10 px
+   y sin invadir el minimapa (columna derecha superior) */
+.skills{--s:54px}
+.sk.p0{right:100px;bottom:24px}
+.sk.p1{right:96px;bottom:100px}
+.sk.p2{right:24px;bottom:120px}
+.sk.p3{right:168px;bottom:50px}
+.sk.p4{right:160px;bottom:128px}
+.sk.main{--s:80px;right:0;bottom:24px}
+.sk.main .key{display:none}
+.sk.util{--s:48px}
+.sk.util.u0{right:90px;bottom:176px}
+.sk.util.u1{right:232px;bottom:24px}
+.sk.util .ic{display:grid;place-items:center;font:800 14px/1 var(--font-num)}
+.hud:not(.alt) .sk.setb{display:none}
+.hud.alt .sk.seta{display:none}
+.sk:active{transform:scale(.94)}
+
+/* --- Barra de experiencia (.k-xp-strip) --- */
+.xp{position:absolute;left:0;right:0;bottom:0;height:16px;overflow:hidden}
+.xp i{position:absolute;inset:0 auto 0 0;width:63.4%}
+.xp span{position:relative;display:block;text-align:center;font:700 12px/16px var(--font-num);text-shadow:0 1px 2px #000,0 0 3px #000}
+
+/* --- Menú (.menu-popup → hoja/panel táctil) --- */
+.sheet-bg{position:absolute;inset:0;z-index:20;background:#0009;opacity:0;pointer-events:none;transition:opacity .2s}
+.sheet{position:absolute;z-index:21;top:0;right:0;bottom:0;width:min(420px,62%);
+  padding:calc(var(--sat) + 16px) calc(var(--sar) + 16px) calc(var(--sab) + 16px) 16px;
+  transform:translateX(105%);transition:transform .25s ease;display:flex;flex-direction:column;gap:12px}
+.hud.menu-open .sheet{transform:none}
+.hud.menu-open .sheet-bg{opacity:1;pointer-events:auto}
+.sheet header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sheet h4{margin:0;font:700 20px var(--font-head)}
+.sheet .close{width:48px;height:48px;display:grid;place-items:center;font-size:22px}
+.sheet .grid{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;align-content:start;padding:2px}
+.mi{min-height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px 4px;text-align:center;font:600 13px/1.15 var(--font-body)}
+.mi .e{font-size:22px;line-height:1}
+.mi.danger{color:var(--hp1)}
+
+/* ---------------- RETRATO / VERTICAL ---------------- */
+@container hud (orientation: portrait){
+  .pf{width:calc(100% - 108px)}
+  .mm{width:88px}.mm .map{width:88px;height:88px}
+  .tf{top:88px;width:min(260px,72%)}
+  .buffs{top:auto;bottom:calc(16px + 10px + 52px + 14px + 58px + 14px + 84px + 14px);left:0}
+  .menu-btn{top:auto;right:0;bottom:26px}
+  .quick{bottom:26px;left:0;gap:9px}
+  .qb,.menu-btn{width:52px;height:52px}
+  .chat{bottom:auto;top:auto;left:0;width:calc(100% - 100px);bottom:calc(26px + 52px + 14px + 58px + 14px)}
+  .skills{left:0;right:0;width:auto;height:auto;bottom:calc(26px + 52px + 14px);
+    display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+  .skills .sk{position:relative;right:auto;bottom:auto;width:auto;height:58px}
+  .skills .sk.util{right:auto;bottom:auto}
+  .sk.main{position:absolute;right:0;bottom:calc(58px + 14px);width:84px;height:84px}
+  .sk.util.u1{display:none}
+  .sk.util.u0{grid-column:6;grid-row:1}
+  .sheet{top:auto;left:0;width:auto;height:min(72%,560px);transform:translateY(105%);
+    padding:16px calc(var(--sar) + 16px) calc(var(--sab) + 16px) calc(var(--sal) + 16px)}
+  .sheet .grid{grid-template-columns:repeat(4,1fr)}
+}
+/* ---------------- ESCRITORIO ---------------- */
+@container hud (min-width: 1000px) and (min-height: 600px){
+  .hud{--m:16px}
+  .pf{width:300px}.pf .por{width:64px;height:64px}
+  .mm{width:168px}.mm .map{width:160px;height:160px;margin:0 auto}
+  .menu-btn{top:auto;right:0;bottom:30px}
+  .quick{left:auto;right:64px;bottom:30px;gap:10px}
+  .qb .lbl{display:none}
+  .chat{bottom:30px;width:360px;height:150px;display:flex;flex-direction:column;justify-content:flex-end;pointer-events:auto}
+  .buffs{top:92px}
+  .skills{left:50%;right:auto;bottom:30px;transform:translateX(-50%);width:auto;height:auto;display:flex;align-items:center;gap:8px}
+  .skills .sk{position:relative;right:auto;bottom:auto;--s:52px}
+  .skills .sk.util{right:auto;bottom:auto}
+  .sk.main{position:relative;--s:60px;order:-1}
+  .sk.main .key{display:block}
+  .hud .sk.setb,.hud .sk.seta{display:block}
+  .sk.util.u0{display:none}
+  .sk.util.u1{order:99}
+  .xp{left:50%;right:auto;width:700px;transform:translateX(-50%);bottom:4px;height:16px}
+  .sheet{width:380px}
+}
+
+/* =====================================================================
+   TEMA 1 · NEÓN ARCADE
+   ===================================================================== */
+.t-neon{
+  --font-head:Orbitron,Rajdhani,system-ui,sans-serif;--font-body:Rajdhani,system-ui,sans-serif;--font-num:Orbitron,Rajdhani,sans-serif;
+  --text:#eaf6ff;--text-dim:#8fa3c7;--accent:#22e5ff;--accent2:#ff2e88;
+  --panel:#0a0f2ae0;--panel-solid:#0b1030;--line:#22e5ff;
+  --hp1:#ff3b5c;--hp2:#ff8a3d;--mp1:#2f8bff;--mp2:#22e5ff;--xp1:#b6ff3b;--xp2:#22e5ff;
+  --chat-guild:#b6ff3b;--chat-sys:#ffd23b;
+}
+.t-neon .pf,.t-neon .tf,.t-neon .chat-box{background:var(--panel);
+  clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));
+  box-shadow:inset 0 2px 0 var(--accent),inset 0 -2px 0 #22e5ff33}
+.t-neon .pf .por{clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));background:var(--accent);padding:2px}
+.t-neon .pf .por img{clip-path:inherit}
+.t-neon .pf .lv{background:var(--accent2);color:#fff;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%);box-shadow:0 0 10px var(--accent2)}
+.t-neon .pf .nm,.t-neon .tf .nm{letter-spacing:.5px;text-transform:uppercase;font-size:14px}
+.t-neon .bar{background:#ffffff14;transform:skewX(-14deg)}
+.t-neon .bar span{transform:skewX(14deg)}
+.t-neon .bar.hp i{background:linear-gradient(90deg,var(--hp1),var(--hp2));box-shadow:0 0 12px var(--hp1)}
+.t-neon .bar.mp i{background:linear-gradient(90deg,var(--mp1),var(--mp2));box-shadow:0 0 12px var(--mp2)}
+.t-neon .tf .bar i{background:linear-gradient(90deg,#ff2e88,#ff3b5c);box-shadow:0 0 12px #ff2e88}
+.t-neon .tf{box-shadow:inset 0 2px 0 var(--accent2)}
+.t-neon .buff{border:2px solid var(--accent);border-radius:6px;box-shadow:0 0 8px #22e5ff88}
+.t-neon .mm .zone{font-size:11px;letter-spacing:1px;color:var(--accent);text-transform:uppercase}
+.t-neon .mm .map{border-radius:16px;border:2px solid var(--accent);box-shadow:0 0 16px #22e5ff66,inset 0 0 20px #000}
+.t-neon .mm .world,.t-neon .menu-btn,.t-neon .qb,.t-neon .sheet .close{background:var(--panel);border:2px solid var(--accent);border-radius:14px;color:var(--accent);box-shadow:0 0 12px #22e5ff55}
+.t-neon .menu-btn{border-color:var(--accent2);color:var(--accent2);box-shadow:0 0 12px #ff2e8866}
+.t-neon .sk .ic{border-radius:14px;border:2px solid var(--accent);background:#000;box-shadow:0 0 12px #22e5ff66}
+.t-neon .sk .key{left:-4px;top:-6px;background:var(--accent);color:#06102a;padding:3px 6px;clip-path:polygon(4px 0,100% 0,calc(100% - 4px) 100%,0 100%)}
+.t-neon .sk.main .ic{border-radius:50%;border:3px solid var(--accent2);box-shadow:0 0 0 4px #ff2e8833,0 0 24px #ff2e88}
+.t-neon .sk.util .ic{background:var(--panel);color:var(--accent)}
+.t-neon .xp{background:#ffffff14;border-radius:2px}
+.t-neon .xp i{background:linear-gradient(90deg,var(--xp1),var(--xp2));box-shadow:0 0 12px var(--xp1)}
+.t-neon .chat{background:linear-gradient(90deg,#0a0f2acc,#0a0f2a00);border-left:3px solid var(--accent)}
+.t-neon .sheet{background:#070b22f2;border-left:2px solid var(--accent);box-shadow:-10px 0 40px #22e5ff33}
+.t-neon .sheet h4{color:var(--accent);text-transform:uppercase;letter-spacing:1px;font-size:17px}
+.t-neon .mi{background:#111843;border:1px solid #22e5ff55;border-radius:12px;font-family:var(--font-body);font-size:15px;font-weight:700}
+.t-neon .mi:active{background:#22e5ff22;border-color:var(--accent)}
+.t-neon .badge{background:var(--accent2);box-shadow:0 0 10px var(--accent2)}
+.t-neon .scene{filter:saturate(.75) hue-rotate(195deg) brightness(.7)}
+
+/* =====================================================================
+   TEMA 2 · MINIMALISTA / FLAT MODERNO
+   ===================================================================== */
+.t-flat{
+  --font-head:Inter,system-ui,sans-serif;--font-body:Inter,system-ui,sans-serif;--font-num:Inter,system-ui,sans-serif;
+  --text:#ffffff;--text-dim:#a3acb9;--accent:#5b8cff;--accent2:#ffc145;
+  --panel:rgba(18,21,28,.62);--line:#ffffff1f;
+  --hp1:#ff5d5d;--hp2:#ff5d5d;--mp1:#4c8dff;--mp2:#4c8dff;--xp1:#ffc145;--xp2:#ffc145;
+  --chat-guild:#7ee0a1;--chat-sys:#ffc145;
+}
+.t-flat .pf,.t-flat .tf,.t-flat .mm .world,.t-flat .menu-btn,.t-flat .qb,.t-flat .sheet .close,.t-flat .chat{
+  background:var(--panel);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);
+  border:1px solid var(--line);border-radius:18px;box-shadow:0 6px 24px #0004}
+.t-flat .pf .por{border-radius:14px;overflow:visible}
+.t-flat .pf .por img{border-radius:14px}
+.t-flat .pf .lv{background:#fff;color:#111;border-radius:11px}
+.t-flat .bar{background:#ffffff1f;border-radius:8px}
+.t-flat .bar i{border-radius:8px}
+.t-flat .bar.hp i{background:var(--hp1)} .t-flat .bar.mp i{background:var(--mp1)}
+.t-flat .tf .bar i{background:var(--hp1)}
+.t-flat .buff{border-radius:9px}
+.t-flat .mm .zone{font-weight:600}
+.t-flat .mm .map{border-radius:50%;border:2px solid #ffffffcc;box-shadow:0 6px 24px #0006}
+.t-flat .mm .world{border-radius:50%;font-size:18px}
+.t-flat .sk .ic{border-radius:18px;background:#12151c;box-shadow:0 6px 18px #0005,0 0 0 1px #ffffff2a}
+.t-flat .sk .ic img{opacity:.96}
+.t-flat .sk .key{left:50%;bottom:-9px;transform:translateX(-50%);background:#fff;color:#111;border-radius:7px;padding:3px 6px;font-size:11px}
+.t-flat .sk.main .ic{border-radius:50%;box-shadow:0 8px 24px #0006,0 0 0 3px #fff}
+.t-flat .sk.util .ic{background:var(--panel);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;border-radius:50%}
+.t-flat .xp{background:#ffffff26;border-radius:8px}
+.t-flat .xp i{background:var(--xp1);border-radius:8px}
+.t-flat .xp span{color:#fff}
+.t-flat .chat{padding:10px 14px}
+.t-flat .sheet{background:rgba(16,18,24,.86);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-radius:24px 0 0 24px}
+.t-flat .mi{background:#ffffff0f;border-radius:16px;font-weight:600}
+.t-flat .mi:active{background:#ffffff24}
+.t-flat .scene{filter:saturate(.9)}
+@container hud (orientation: portrait){ .t-flat .sheet{border-radius:24px 24px 0 0} }
+
+/* =====================================================================
+   TEMA 3 · RPG TÁCTIL PULIDO
+   ===================================================================== */
+.t-rpg{
+  --font-head:Cinzel,Georgia,serif;--font-body:Nunito,system-ui,sans-serif;--font-num:Nunito,system-ui,sans-serif;
+  --text:#fbefd2;--text-dim:#cbb68a;--accent:#f2c14e;--accent2:#5fd3c6;
+  --wood1:#4a3021;--wood2:#2b1b12;--gold1:#ffe08a;--gold2:#b8862b;
+  --hp1:#e0413a;--hp2:#ff7a5c;--mp1:#2f62c4;--mp2:#5aa0ff;--xp1:#6fbf3a;--xp2:#b4e06a;
+  --chat-guild:#9be07a;--chat-sys:#ffd56b;
+}
+.t-rpg .pf,.t-rpg .tf,.t-rpg .chat-box{
+  background:linear-gradient(var(--wood1),var(--wood2)) padding-box,linear-gradient(var(--gold1),var(--gold2)) border-box;
+  border:3px solid transparent;border-radius:16px;box-shadow:0 5px 0 #1a0f08,0 10px 22px #0007,inset 0 1px 0 #ffffff22}
+.t-rpg .pf{border-radius:44px 16px 16px 44px;padding-left:6px}
+.t-rpg .pf .por{border-radius:50%;padding:3px;background:linear-gradient(var(--gold1),var(--gold2));box-shadow:0 0 0 2px #1a0f08}
+.t-rpg .pf .por img{border-radius:50%}
+.t-rpg .pf .lv{border-radius:11px;background:linear-gradient(#7de8dc,#2a9c90);color:#08231f;box-shadow:0 2px 0 #0b3d37,0 0 0 2px #1a0f08}
+.t-rpg .pf .nm,.t-rpg .tf .nm{color:var(--gold1);text-shadow:0 2px 0 #1a0f08}
+.t-rpg .bar{background:#1a0f08;border-radius:9px;box-shadow:inset 0 2px 3px #000,0 1px 0 #ffffff1a}
+.t-rpg .bar i{border-radius:9px;box-shadow:inset 0 2px 0 #ffffff55,inset 0 -3px 0 #0003}
+.t-rpg .bar.hp i,.t-rpg .tf .bar i{background:linear-gradient(var(--hp2),var(--hp1))}
+.t-rpg .bar.mp i{background:linear-gradient(var(--mp2),var(--mp1))}
+.t-rpg .buff{border-radius:50%;box-shadow:0 0 0 2px var(--gold2),0 2px 0 3px #1a0f08}
+.t-rpg .mm .zone{color:var(--gold1);font-size:12px;text-shadow:0 2px 0 #1a0f08}
+.t-rpg .mm .map{border-radius:50%;border:5px solid transparent;background-clip:padding-box;box-shadow:0 0 0 3px var(--gold2),0 0 0 6px #1a0f08,0 8px 20px #0008}
+.t-rpg .mm .world,.t-rpg .menu-btn,.t-rpg .qb,.t-rpg .sheet .close{
+  background:linear-gradient(var(--wood1),var(--wood2)) padding-box,linear-gradient(var(--gold1),var(--gold2)) border-box;
+  border:3px solid transparent;border-radius:50%;color:var(--gold1);box-shadow:0 4px 0 #1a0f08,0 8px 14px #0007;transition:transform .08s,box-shadow .08s}
+.t-rpg .menu-btn{border-radius:16px}
+.t-rpg .qb:active,.t-rpg .menu-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #1a0f08}
+.t-rpg .sk .ic{border-radius:50%;border:3px solid transparent;
+  background:linear-gradient(#1a0f08,#1a0f08) padding-box,linear-gradient(var(--gold1),var(--gold2)) border-box;
+  box-shadow:0 4px 0 #1a0f08,0 8px 14px #0007}
+.t-rpg .sk .ic img{border-radius:50%}
+.t-rpg .sk .key{right:-4px;top:-4px;width:22px;height:22px;border-radius:50%;line-height:22px;text-align:center;background:linear-gradient(#7de8dc,#2a9c90);color:#08231f;box-shadow:0 2px 0 #0b3d37}
+.t-rpg .sk.main .ic{border-width:5px;box-shadow:0 0 0 3px #1a0f08,0 6px 0 #1a0f08,0 0 26px #f2c14e88}
+.t-rpg .sk.util .ic{background:linear-gradient(var(--wood1),var(--wood2)) padding-box,linear-gradient(var(--gold1),var(--gold2)) border-box;color:var(--gold1)}
+.t-rpg .sk:active{transform:translateY(3px) scale(.97)}
+.t-rpg .xp{background:#1a0f08;border-radius:9px;box-shadow:0 0 0 2px var(--gold2),inset 0 2px 3px #000}
+.t-rpg .xp i{background:linear-gradient(var(--xp2),var(--xp1));border-radius:9px}
+.t-rpg .chat{background:linear-gradient(90deg,#2b1b12dd,#2b1b1200);border-radius:12px}
+.t-rpg .sheet{background:linear-gradient(#3b2618,#24170f);border-left:4px solid var(--gold2);box-shadow:-12px 0 40px #000a}
+.t-rpg .sheet h4{color:var(--gold1);text-shadow:0 2px 0 #1a0f08}
+.t-rpg .mi{background:linear-gradient(#5a3b28,#3a2617) padding-box,linear-gradient(#e2b45a,#7a5622) border-box;border:2px solid transparent;border-radius:14px;box-shadow:0 4px 0 #1a0f08;font-family:var(--font-body);font-weight:800;color:#fbefd2}
+.t-rpg .mi:active{transform:translateY(3px);box-shadow:0 1px 0 #1a0f08}
+@container hud (orientation: portrait){ .t-rpg .sheet{border-left:0;border-top:4px solid var(--gold2);border-radius:22px 22px 0 0} }
+
+/* =====================================================================
+   SUPERPOSICIÓN DE REVISIÓN (zonas del pulgar, safe areas, objetivos táctiles)
+   ===================================================================== */
+.guides{position:absolute;inset:0;z-index:40;pointer-events:none;display:none}
+.show-guides .guides{display:block}
+.guides .sa{position:absolute;background:repeating-linear-gradient(45deg,#ff3b3b55 0 6px,transparent 6px 12px)}
+.guides .sa.t{left:0;right:0;top:0;height:var(--sat)}.guides .sa.b{left:0;right:0;bottom:0;height:var(--sab)}
+.guides .sa.l{top:0;bottom:0;left:0;width:var(--sal)}.guides .sa.r{top:0;bottom:0;right:0;width:var(--sar)}
+.guides .thumb{position:absolute;border-radius:50%;background:radial-gradient(circle,#3bff8a40 0 55%,#ffd23b26 56% 80%,transparent 81%)}
+.guides .thumb.R{width:560px;height:560px;right:-280px;bottom:-280px}
+.guides .thumb.L{width:480px;height:480px;left:-240px;bottom:-240px}
+.show-guides .hud button{outline:2px dashed #3bff8a;outline-offset:2px}
+@container hud (orientation: portrait){
+  .guides .thumb.R{width:900px;height:620px;right:-250px;bottom:-330px}
+  .guides .thumb.L{display:none}
+}
+@container hud (min-width: 1000px) and (min-height: 600px){ .guides .thumb{display:none} }
+.legend{display:none;gap:14px;flex-wrap:wrap;font-size:13px;color:#b8c0cf;margin-top:10px}
+.show-guides .legend{display:flex}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+
+/* Pantalla completa: el HUD ocupa el viewport real (útil para abrirlo en el móvil) */
+.full .toolbar,.full .side{display:none}
+.full .app{grid-template-rows:1fr}
+.full .main{grid-template-columns:1fr}
+.full .stage{padding:0}
+#fullBar{display:none;position:fixed;z-index:999;left:50%;top:42%;transform:translateX(-50%);gap:6px;padding:5px;border-radius:24px;background:#000b;opacity:.85}
+.full #fullBar{display:flex}
+.full:has(.menu-open) #fullBar{display:none}
+#fullBar button{height:40px;min-width:44px;padding:0 12px;border-radius:20px;border:0;background:#ffffff1a;color:#fff;font-weight:700;cursor:pointer}
+#fullBar button.on{background:#fff;color:#000}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="toolbar">
+    <h1>Vista previa de UI</h1>
+    <div class="seg" id="segTheme" role="group" aria-label="Tema">
+      <button data-v="t-neon" aria-pressed="true">1 · Neón Arcade</button>
+      <button data-v="t-flat" aria-pressed="false">2 · Flat moderno</button>
+      <button data-v="t-rpg" aria-pressed="false">3 · RPG táctil</button>
+      <button data-v="compare" aria-pressed="false">Comparar los 3</button>
+    </div>
+    <div class="seg" id="segDev" role="group" aria-label="Dispositivo">
+      <button data-v="land" aria-pressed="true">Móvil horizontal</button>
+      <button data-v="port" aria-pressed="false">Móvil vertical</button>
+      <button data-v="desk" aria-pressed="false">Escritorio</button>
+      <button data-v="full" aria-pressed="false">Pantalla completa</button>
+    </div>
+    <label class="chk"><input type="checkbox" id="optMenu"> Menú abierto</label>
+    <label class="chk"><input type="checkbox" id="optGuides"> Guías táctiles</label>
+  </div>
+  <div class="main">
+    <div class="stage" id="stage"></div>
+    <aside class="side" id="side"></aside>
+  </div>
+</div>
+<div id="fullBar"><button data-t="t-neon">1</button><button data-t="t-flat">2</button><button data-t="t-rpg">3</button><button id="exitFull">Salir</button></div>
+
+<script>
+const A = '../client/assets/';
+const SK = {
+  main:'icons/sro_bow_normal_a.png',
+  a:['icons/sro_bow_power_a.png','icons/sro_bow_pierce_a.png','icons/sro_bow_chain_a.png','icons/sro_bow_critical_a.png','icons/sro_item_hp_potion_01.png'],
+  b:['icons/sro_bow_area_a.png','icons/sro_bow_call_a.png','icons/sro_bow_special_a.png','icons/sro_bow_passive_a.png','icons/sro_item_mp_potion_01.png'],
+};
+// Entradas reales del menú del juego (ui.hud.menu_*), en el mismo orden.
+const MENU = [
+  ['👤','Characteristic'],['🎒','Inventory'],['📘','Mastery'],['⚗️','Alchemy'],['🛠️','Professions'],
+  ['📜','Quests'],['👥','Party'],['🔎','Party Match'],['🛡️','Guild'],['💬','Whispers'],
+  ['✋','Actions'],['⌨️','Macro'],['💎','Item Mall'],['💱','Silk Exchange'],['📈','Silk Staking'],
+  ['🔨','Item Auctions'],['🏆','Rankings'],['📰','Changelog'],['⚙️','Settings'],['🎮','Shortcuts'],['⏻','Log out',1]
+];
+
+function hudHTML(){
+  const slot = (src,key,cls,qty) => `<button class="sk ${cls}" data-skill><span class="ic"><img src="${A+src}" alt=""></span><span class="key">${key}</span>${qty?`<span class="qty">${qty}</span>`:''}<span class="cd"></span></button>`;
+  let sk = slot(SK.main,'M','main');
+  SK.a.forEach((s,i)=> sk += slot(s,String(i+1),`arc p${i} seta`, i===4?'48':''));
+  SK.b.forEach((s,i)=> sk += slot(s,String((i+6)%10),`arc p${i} setb`, i===4?'31':''));
+  sk += `<button class="sk util u0" data-swap aria-label="Cambiar habilidades 1-5 / 6-0"><span class="ic">⇄</span></button>`;
+  sk += `<button class="sk util u1" data-page aria-label="Página de la barra"><span class="ic">F1</span></button>`;
+  const menu = MENU.map(([e,l,d])=>`<button class="mi${d?' danger':''}"><span class="e">${e}</span>${l}</button>`).join('');
+  return `
+  <div class="scene"><div class="mnt"></div><div class="mnt b"></div><div class="gnd"></div><div class="hero"></div><div class="mob"></div></div>
+  <div class="safe">
+    <button class="pf" aria-label="Seleccionarte a ti mismo">
+      <span class="por"><img src="${A}icons/char_ch_man1.png" alt=""><span class="lv">42</span></span>
+      <span class="info">
+        <span class="nm">Krat0z</span>
+        <span class="bar hp"><i style="width:78%"></i><span>3 120 / 4 000</span></span>
+        <span class="bar mp"><i style="width:54%"></i><span>1 080 / 2 000</span></span>
+      </span>
+    </button>
+    <div class="buffs">
+      <span class="buff"><img src="${A}icons/sro_bard_musicp_attpoint_a.png" alt=""><b>2:10</b></span>
+      <span class="buff"><img src="${A}icons/sro_cleric_blessa_str_a.png" alt=""><b>45s</b></span>
+      <span class="buff"><img src="${A}icons/sro_bard_speedupa_mspeed_a.png" alt=""><b>9s</b></span>
+    </div>
+    <div class="tf"><div class="nm">Tigre Azul <small>Nv 44</small></div><div class="bar"><i style="width:36%"></i><span>36%</span></div></div>
+    <div class="mm"><div class="zone">Jangan</div>
+      <div class="map"><span class="dot" style="left:64%;top:40%"></span><span class="dot" style="left:30%;top:28%"></span><span class="me"></span></div>
+      <button class="world" aria-label="Mapa del mundo">🗺️</button></div>
+    <button class="menu-btn" data-menu aria-label="Menú"><span class="ham"></span><span class="badge">3</span></button>
+    <div class="chat chat-box">
+      <p><b>[Gremio] Aria:</b> <span class="ch-g">¿Vamos al Tigre en 5 min?</span></p>
+      <p><span class="ch-s">[Sistema] Has obtenido 1 240 XP.</span></p>
+      <p><b>Lumo:</b> vendo arco +5, susurrad</p>
+    </div>
+    <div class="quick">
+      <button class="qb" aria-label="Chat"><span class="ico">💬</span><span class="badge">2</span></button>
+      <button class="qb" aria-label="Characteristic"><img src="${A}ui/underbar/ub_new_character.png" alt=""></button>
+      <button class="qb" aria-label="Mastery"><img src="${A}ui/underbar/ub_new_skill.png" alt=""></button>
+      <button class="qb" aria-label="Inventory"><img src="${A}ui/underbar/ub_new_inventory.png" alt=""></button>
+      <button class="qb" aria-label="Item Mall"><img src="${A}ui/underbar/ub_new_mall.png" alt=""></button>
+    </div>
+    <div class="skills">${sk}</div>
+    <div class="xp"><i></i><span>XP 63,4 % · Nv 42</span></div>
+  </div>
+  <div class="sheet-bg" data-closemenu></div>
+  <div class="sheet" role="dialog" aria-label="Menú">
+    <header><h4>Menu</h4><button class="close" data-closemenu aria-label="Cerrar">✕</button></header>
+    <div class="grid">${menu}</div>
+  </div>
+  <div class="guides"><span class="sa t"></span><span class="sa b"></span><span class="sa l"></span><span class="sa r"></span><span class="thumb R"></span><span class="thumb L"></span></div>`;
+}
+
+const INFO = {
+  't-neon':{
+    name:'Tema 1 · Neón Arcade', tag:'Energético y competitivo. Fondo azul noche con luces cian y magenta.',
+    sw:[['#070A1A','Fondo'],['#0A0F2A','Panel'],['#22E5FF','Acento'],['#FF2E88','Acento 2'],['#FF3B5C','HP'],['#2F8BFF','MP'],['#B6FF3B','XP'],['#EAF6FF','Texto']],
+    fonts:[['Orbitron','Títulos y números','Orbitron'],['Rajdhani 600/700','Texto y menús','Rajdhani']],
+    pts:['Paneles con esquinas biseladas y una línea de luz arriba.','Barras inclinadas con brillo; los números se leen sobre cualquier fondo gracias al contorno.','Botón de ataque principal circular de 80 px con halo magenta; habilidades de 54 px.','Contraste alto: texto #EAF6FF sobre #0A0F2A (≈ 16:1).']},
+  't-flat':{
+    name:'Tema 2 · Minimalista / Flat moderno', tag:'Limpio y discreto. Deja ver el juego y se apoya en cristal esmerilado.',
+    sw:[['#12151C','Panel (62 %)'],['#FFFFFF','Texto'],['#A3ACB9','Secundario'],['#5B8CFF','Acento'],['#FF5D5D','HP'],['#4C8DFF','MP'],['#FFC145','XP'],['#7EE0A1','Gremio']],
+    fonts:[['Inter 600/700','Todo: títulos, texto y números','Inter']],
+    pts:['Cristal esmerilado (blur) con radios de 16–20 px y sin adornos.','Colores planos con una función por color: rojo = vida, azul = maná, ámbar = XP.','Teclas en "píldora" blanca bajo cada botón para no tapar el icono.','Es el más ligero de dibujar y el más fácil de mantener.']},
+  't-rpg':{
+    name:'Tema 3 · RPG táctil pulido', tag:'Cálido y "jugoso", como un RPG móvil premium. Madera, oro y gemas.',
+    sw:[['#2B1B12','Madera'],['#4A3021','Panel'],['#F2C14E','Oro'],['#5FD3C6','Gema'],['#E0413A','HP'],['#2F62C4','MP'],['#6FBF3A','XP'],['#FBEFD2','Pergamino']],
+    fonts:[['Cinzel 700','Títulos y nombres','Cinzel'],['Nunito 700/800','Texto, números y menús','Nunito']],
+    pts:['Botones redondos con aro dorado y relieve 3D: se hunden al pulsar (respuesta táctil visual).','Medallón de retrato y nivel en gema turquesa.','Es el que más se acerca a la estética actual del juego (bronce y oro), pero modernizada.','Sombras duras abajo para que cada botón "salga" de la pantalla.']},
+};
+
+function renderSide(t){
+  const s = document.getElementById('side');
+  if(t==='compare'){
+    s.innerHTML = `<h2>Comparar los 3</h2><p class="tag">Mismo HUD y misma disposición; cambia solo la piel.</p>
+    <h3>Común a los tres temas</h3><ul>
+    <li>Ataque principal (80 px) y habilidades (54 px) en abanico bajo el <b>pulgar derecho</b>; ⇄ alterna 1-5 / 6-0 y F1 cambia de página.</li>
+    <li>Accesos (chat, personaje, maestría, inventario, tienda) de 52 px bajo el <b>pulgar izquierdo</b>.</li>
+    <li>Separación mínima de 8 px entre botones táctiles.</li>
+    <li>Respeta las safe areas (notch y barra de inicio) con <code>env(safe-area-inset-*)</code>.</li>
+    <li>El menú pasa de una lista de 130 px a una cuadrícula de botones grandes: panel lateral en horizontal y hoja inferior en vertical.</li>
+    <li>Texto mínimo de 12 px (antes había de 9–11 px).</li></ul>
+    <h3>Qué no cambia</h3><p class="note">Solo se tocarían el CSS y la disposición: las mismas funciones (<code>toggleInvWindow</code>, <code>setPage</code>, etc.), los mismos atajos de teclado y las mismas clases y eventos del juego.</p>`;
+    return;
+  }
+  const d = INFO[t];
+  s.innerHTML = `<h2>${d.name}</h2><p class="tag">${d.tag}</p>
+  <h3>Paleta</h3><div class="sw">${d.sw.map(([c,n])=>`<div style="background:${c}"></div>`).join('')}</div>
+  <div class="sw" style="margin-top:2px">${d.sw.map(([c,n])=>`<span>${n}<br>${c}</span>`).join('')}</div>
+  <h3>Tipografía</h3>${d.fonts.map(([n,u,f])=>`<div class="fontrow"><b style="font-family:'${f}',system-ui,sans-serif">Krat0z · Nv 42 · 3 120</b><small>${n} — ${u}</small></div>`).join('')}
+  <h3>Rasgos</h3><ul>${d.pts.map(p=>`<li>${p}</li>`).join('')}</ul>
+  <h3>Medidas táctiles</h3><ul><li>Ataque principal: 80–84 px · Habilidades: 54 px (58 px en vertical, 52 px en escritorio)</li><li>Menú, accesos y utilidades: 48–52 px</li><li>Separación ≥ 8 px · Texto ≥ 12 px</li></ul>
+  <div class="legend"><span><i style="background:#3bff8a66"></i>Zona cómoda del pulgar</span><span><i style="background:#ffd23b55"></i>Alcanzable</span><span><i style="background:repeating-linear-gradient(45deg,#ff3b3b 0 3px,transparent 3px 6px)"></i>Safe area</span><span><i style="outline:2px dashed #3bff8a"></i>Objetivo táctil</span></div>`;
+}
+
+const SIZES = {land:[844,390],port:[390,844],desk:[1280,720]};
+const state = {theme:'t-neon', dev:'land', menu:false, guides:false};
+
+function makeDevice(theme, dev){
+  const [w,h] = SIZES[dev];
+  const d = document.createElement('div');
+  d.className = `device ${dev}`;
+  d.innerHTML = `<div class="screen" style="--w:${w}px;--h:${h}px"><div class="hud ${theme}${state.menu?' menu-open':''}">${hudHTML()}</div></div>`;
+  return d;
+}
+
+function fit(){
+  const stage = document.getElementById('stage');
+  const W = stage.clientWidth - 40, H = stage.clientHeight - 40;
+  stage.querySelectorAll('[data-fit]').forEach(el=>{
+    el.style.transform = 'none';
+    const r = el.getBoundingClientRect();
+    const per = el.dataset.fit === 'cmp' ? 3 : 1;
+    let sc;
+    if(per===3){
+      const wide = W >= H*1.2;
+      sc = wide ? Math.min((W-60)/3/r.width, H/r.height) : Math.min(W/r.width, (H-120)/3/r.height);
+    } else sc = Math.min(W/r.width, H/r.height);
+    sc = Math.min(sc,1);
+    el.style.transform = `scale(${sc})`;
+    el.parentElement.style.width = r.width*sc+'px';
+    el.parentElement.style.height = r.height*sc+'px';
+  });
+}
+
+function render(){
+  const stage = document.getElementById('stage');
+  const app = document.getElementById('app');
+  document.body.classList.toggle('full', state.dev==='full');
+  stage.innerHTML = '';
+  app.classList.toggle('show-guides', state.guides);
+  if(state.dev==='full'){
+    const hud = document.createElement('div');
+    hud.className = `hud ${state.theme==='compare'?'t-neon':state.theme}${state.menu?' menu-open':''}`;
+    hud.style.cssText = 'position:fixed;inset:0';
+    hud.innerHTML = hudHTML();
+    stage.appendChild(hud);
+  } else if(state.theme==='compare'){
+    const c = document.createElement('div'); c.className='compare';
+    [['t-neon','1 · Neón Arcade'],['t-flat','2 · Flat moderno'],['t-rpg','3 · RPG táctil']].forEach(([t,n])=>{
+      const f = document.createElement('figure');
+      const wrap = document.createElement('div'); wrap.className='cmp-wrap';
+      const d = makeDevice(t, state.dev); d.dataset.fit='cmp'; d.style.transformOrigin='0 0';
+      wrap.appendChild(d); f.appendChild(wrap);
+      const cap = document.createElement('figcaption'); cap.textContent = n; f.appendChild(cap);
+      c.appendChild(f);
+    });
+    stage.appendChild(c);
+  } else {
+    const wrap = document.createElement('div'); wrap.className='cmp-wrap';
+    const d = makeDevice(state.theme, state.dev); d.dataset.fit='one'; d.style.transformOrigin='0 0';
+    wrap.appendChild(d); stage.appendChild(wrap);
+  }
+  renderSide(state.theme);
+  document.querySelectorAll('#fullBar [data-t]').forEach(b=>b.classList.toggle('on', b.dataset.t===state.theme));
+  requestAnimationFrame(fit);
+}
+
+function seg(id,key){
+  document.getElementById(id).addEventListener('click',e=>{
+    const b = e.target.closest('button'); if(!b) return;
+    state[key] = b.dataset.v;
+    document.querySelectorAll(`#${id} button`).forEach(x=>x.setAttribute('aria-pressed', x===b));
+    render();
+  });
+}
+seg('segTheme','theme'); seg('segDev','dev');
+document.getElementById('optMenu').onchange = e=>{state.menu=e.target.checked; render();};
+document.getElementById('optGuides').onchange = e=>{state.guides=e.target.checked; render();};
+document.getElementById('exitFull').onclick = ()=>{document.querySelector('#segDev [data-v=land]').click();};
+document.querySelectorAll('#fullBar [data-t]').forEach(b=>b.onclick=()=>{document.querySelector(`#segTheme [data-v=${b.dataset.t}]`).click();});
+window.addEventListener('resize', fit);
+
+// Interacciones de demostración dentro del HUD
+document.addEventListener('click', e=>{
+  const hud = e.target.closest('.hud'); if(!hud) return;
+  if(e.target.closest('[data-menu]')){ hud.classList.add('menu-open'); return; }
+  if(e.target.closest('[data-closemenu]')){ hud.classList.remove('menu-open'); return; }
+  if(e.target.closest('[data-swap]')){ hud.classList.toggle('alt'); return; }
+  const pg = e.target.closest('[data-page]');
+  if(pg){ const s=pg.querySelector('.ic'); s.textContent='F'+((+s.textContent.slice(1))%4+1); return; }
+  const sk = e.target.closest('[data-skill]');
+  if(sk && !sk.classList.contains('cool')){
+    const cd = sk.querySelector('.cd'); const T = sk.classList.contains('main') ? 800 : 3000; const t0 = performance.now();
+    sk.classList.add('cool');
+    (function tick(now){ const p = Math.max(0, 1-(now-t0)/T);
+      cd.style.setProperty('--p', p*100); cd.textContent = T>1000 && p>0 ? Math.ceil(p*T/1000) : '';
+      if(p>0) requestAnimationFrame(tick); else sk.classList.remove('cool'); })(t0);
+  }
+});
+
+// En un móvil real, arrancar directamente en pantalla completa
+if(Math.min(innerWidth, innerHeight) < 600){ state.dev='full'; document.querySelectorAll('#segDev button').forEach(x=>x.setAttribute('aria-pressed', x.dataset.v==='full')); }
+render();
+</script>
+</body>
+</html>

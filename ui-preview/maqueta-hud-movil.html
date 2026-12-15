@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es" class="son-movil son-enjuego">
+<head>
+<meta charset="utf-8">
+<title>Maqueta HUD móvil (estructura real del juego)</title>
+<link rel="stylesheet" href="http://localhost:3000/app/index-qNnhyEng.css">
+<link rel="stylesheet" href="http://localhost:3000/movil/movil.css">
+<style>
+  body { margin: 0; background: #000; overflow: hidden; }
+  .viewport-stage { position: fixed; inset: 0; }
+  .viewport-box { position: absolute; left: 0; top: 0; transform-origin: 0 0;
+    background: url("http://localhost:3000/assets/map/jangan_province.png") center / cover, #2c3a22; }
+</style>
+</head>
+<body>
+<div class="viewport-stage"><div class="viewport-box" id="caja" style="width:1588px;height:720px">
+  <div class="hud-root">
+    <div class="minimap">
+      <div class="map-quickbar"><button class="map-quick">A</button><button class="map-quick">B</button><button class="map-quick">C</button></div>
+      <div class="zone-label">Jangan</div>
+      <div class="map-wrap" style="position:relative"><canvas width="160" height="160" style="background:#3d5a2a;border-radius:50%"></canvas><div class="map-frame" style="position:absolute"></div></div>
+      <div class="coords"><span>9706, 943</span></div>
+    </div>
+    <div class="unique-bar horz"><div class="unique-cells"><button class="unique-cell live">x<span class="unique-time">Spawned</span></button></div></div>
+    <div class="bottom-bar">
+      <div class="bar-tray">
+        <div class="slot-row">
+          <div class="slot-row-sep"></div>
+          <div class="bar-slot bar-slot-m"><span class="k-slot-key">M</span></div>
+          <div class="bar-slot"><span class="k-slot-key">1</span></div>
+          <div class="bar-slot"><span class="k-slot-key">2</span></div>
+          <div class="bar-slot"><span class="k-slot-key">3</span></div>
+          <div class="bar-slot"><span class="k-slot-key">4</span></div>
+          <div class="bar-slot"><span class="k-slot-key">5</span></div>
+          <div class="bar-slot"><span class="k-slot-key">6</span></div>
+          <div class="bar-slot"><span class="k-slot-key">7</span></div>
+          <div class="bar-slot"><span class="k-slot-key">8</span></div>
+          <div class="bar-slot"><span class="k-slot-key">9</span></div>
+          <div class="bar-slot"><span class="k-slot-key">0</span></div>
+          <div class="page-col"><button>▲</button><span class="page-num">F1</span><button>▼</button></div>
+        </div>
+        <div class="bar-cluster">
+          <div class="menu-popup" id="pop"></div>
+          <button type="button" class="menu-toggle" ><span>Menu</span></button>
+          <div class="cluster-icons">
+            <button class="k-menubtn" style="width:28px;height:28px">1</button>
+            <button class="k-menubtn" style="width:28px;height:28px">2</button>
+            <button class="k-menubtn" style="width:28px;height:28px">3</button>
+            <button class="k-menubtn" style="width:28px;height:28px">4</button>
+          </div>
+        </div>
+        <div class="sp-row"><div class="sp-strip" style="flex:1"></div><span class="sp-amount">9,954,285</span></div>
+        <div class="k-xp-strip"></div>
+      </div>
+    </div>
+  </div>
+</div></div>
+<script>
+  const ops = ["Characteristic","Inventory","Mastery","Alchemy","Professions","Quests","Party","Party Match","Guild","Whispers","Actions","Macro","Pet","Carrier","Item Mall","Jade Exchange","Jade Staking","Auctions","Ranking","What's new","Settings","Shortcuts","Log out"];
+  pop.innerHTML = ops.map(o => `<button type="button">${o}</button>`).join("");
+  const ajustar = () => { const s = innerHeight / 720; caja.style.transform = `scale(${s})`; };
+  addEventListener("resize", ajustar); ajustar();
+  if (!location.hash.includes("abierto")) pop.remove();
+  for (const [i,t] of ["💬","ℹ"].entries()) { const b=document.createElement("button"); b.className="son-ocultar"; b.textContent=t; b.style.left=(14+i*56)+"px"; b.style.bottom="26px"; document.body.appendChild(b); }
+</script>
+</body>
+</html>

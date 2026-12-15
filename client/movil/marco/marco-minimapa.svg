@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 216" width="216" height="216">
+<defs>
+ <linearGradient id="bz" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#fbe8b8"/><stop offset=".22" stop-color="#dcb574"/>
+  <stop offset=".5" stop-color="#8d6532"/><stop offset=".78" stop-color="#d2a965"/>
+  <stop offset="1" stop-color="#5d3f1a"/></linearGradient>
+ <linearGradient id="bzh" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#f6dfa8"/><stop offset=".45" stop-color="#a87b3e"/>
+  <stop offset=".7" stop-color="#e2c07e"/><stop offset="1" stop-color="#6a4a1f"/></linearGradient>
+ <radialGradient id="band" cx=".5" cy=".5" r=".5">
+  <stop offset=".8" stop-color="#1b2840"/><stop offset="1" stop-color="#0d1424"/></radialGradient>
+ <mask id="hueco"><rect width="100%" height="100%" fill="#fff"/>
+  <circle cx="108.0" cy="108.0" r="80" fill="#000"/></mask>
+ <filter id="sh" x="-10%" y="-10%" width="120%" height="120%">
+  <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#000" flood-opacity=".6"/></filter>
+</defs>
+<g filter="url(#sh)" mask="url(#hueco)">
+<circle cx="108.0" cy="108.0" r="102" fill="url(#bz)" stroke="#1d1309" stroke-width="2.5"/>
+<circle cx="108.0" cy="108.0" r="97" fill="url(#band)" stroke="#1d1309" stroke-width="1.4"/>
+<path transform="translate(126.9 19.0) rotate(12.0)" d="M0 -4 L0 4 M0 4 L0 0 M0 0 L2.6 0" stroke="#9db4d8" stroke-width="1" stroke-linecap="round" fill="none" opacity=".85"/>
+<path transform="translate(145.0 24.9) rotate(24.0)" d="M0 -4 L0 4 M0 4 L-2.6 0 M2.6 -4 L0 4" stroke="#9db4d8" stroke-width="1" stroke-linecap="round" fill="none" opacity=".85"/>
+<path transform="translate(161.5 34.4) rotate(36.0)" d="M0 -4 L0 4 M0 0 L-2.6 -4" stroke="#9db4d8" stroke-width="1" stroke-linecap="round" fill="none" opacity=".85"/>
+<path transform="translate(175.6 47.1) rotate(48.0)" d="M0 -4 L0 4 M0 4 L-2.6 0 M-2.6 -4 L2.6 -4" stroke="#9db4d8" stroke-width="1" stroke-linecap="round" fill="none" opacity=".85"/>
+<path transform="translate(186.8 62.5) rotate(60.0)" d="M0 -4 L0 4 M2.6 0 L-2.6 -4" stroke="#9db4d8" stroke-width="1" stroke-linecap="round" fill="none" opacity=".85"/>
+<path transform="translate(194.5 79.9) rotate(72.0)" d="M-2.6 -4 L-2.6 4 M0 4 L2.6 0 M0 0 L2.6 0" stroke="#9db4d8" stroke-width="1" stroke-linecap="round" fill="none" opacity=".85"/>
+<path transform="translate(194.5 136.1) rotate(108.0)" d="M-2.6 -4 L-2.6 4 M-2.6 -4 L2.6 -4 M0 4 L-2.6 4" stroke="#9db4d8" stroke-width="1" stroke-linecap="round" fill="none" opacity=".85"/>
+<path transform="translate(186.8 153.5) rotate(120.0)" d="M0 -4 L0 4 M2.6 -4 L-2.6 4 M2.6 4 L2.6 0" stroke="#9db4d8" stroke-width="1" stroke-linecap="round" fill="none" opacity=".85"/>
+<path transform="translate(175.6 168.9) rotate(132.0)" d="M0 -4 L0 4 M2.6 -4 L0 0" stroke="#9db4d8" stroke-width="1" stroke-linecap="round" fill="none" opacity=".85"/>
+<path transform="translate(161.5 181.6) rotate(144.0)" d="M0 -4 L0 4 M0 -4 L2.6 -4 M-2.6 -4 L0 0" stroke="#9db4d8" stroke-width="1" stroke-linecap="round" fill="none" opacity=".85"/>
+<path transform="translate(145.0 191.1) rotate(156.0)" d="M0 -4 L0 4 M0 4 L0 -4" stroke="#9db4d8" stroke-width="1" stroke-linecap="round" fill="none" opacity=".85"/>
+<path transform="translate(126.9 197.0) rotate(168.0)" d="M-2.6 -4 L-2.6 4 M0 -4 L2.6 -4 M2.6 0 L-2.6 4" stroke="#9db4d8" stroke-width="1" stroke-linecap="round" fill="none" opacity=".85"/>
+<path transform="translate(89.1 197.0) rotate(192.0)" d="M0 -4 L0 4 M2.6 4 L-2.6 -4 M0 -4 L2.6 -4" stroke="#9db4d8" stroke-width="1" stroke-linecap="round" fill="none" opacity=".85"/>
+<path transform="translate(71.0 191.1) rotate(204.0)" d="M0 -4 L0 4 M2.6 -4 L-2.6 -4 M-2.6 -4 L0 4" stroke="#9db4d8" stroke-width="1" stroke-linecap="round" fill="none" opacity=".85"/>
+<path transform="translate(54.5 181.6) rotate(216.0)" d="M-2.6 -4 L-2.6 4 M0 0 L2.6 0" stroke="#9db4d8" stroke-width="1" stroke-linecap="round" fill="none" opacity=".85"/>
+<path transform="translate(40.4 168.9) rotate(228.0)" d="M0 -4 L0 4 M-2.6 0 L0 -4" stroke="#9db4d8" stroke-width="1" stroke-linecap="round" fill="none" opacity=".85"/>
+<path transform="translate(29.2 153.5) rotate(240.0)" d="M-2.6 -4 L-2.6 4 M0 -4 L0 0" stroke="#9db4d8" stroke-width="1" stroke-linecap="round" fill="none" opacity=".85"/>
+<path transform="translate(21.5 136.1) rotate(252.0)" d="M-2.6 -4 L-2.6 4 M-2.6 4 L0 0" stroke="#9db4d8" stroke-width="1" stroke-linecap="round" fill="none" opacity=".85"/>
+<path transform="translate(21.5 79.9) rotate(288.0)" d="M-2.6 -4 L-2.6 4 M2.6 0 L-2.6 0" stroke="#9db4d8" stroke-width="1" stroke-linecap="round" fill="none" opacity=".85"/>
+<path transform="translate(29.2 62.5) rotate(300.0)" d="M0 -4 L0 4 M2.6 -4 L-2.6 -4 M-2.6 0 L2.6 0" stroke="#9db4d8" stroke-width="1" stroke-linecap="round" fill="none" opacity=".85"/>
+<path transform="translate(40.4 47.1) rotate(312.0)" d="M0 -4 L0 4 M2.6 4 L-2.6 4" stroke="#9db4d8" stroke-width="1" stroke-linecap="round" fill="none" opacity=".85"/>
+<path transform="translate(54.5 34.4) rotate(324.0)" d="M0 -4 L0 4 M2.6 -4 L2.6 0" stroke="#9db4d8" stroke-width="1" stroke-linecap="round" fill="none" opacity=".85"/>
+<path transform="translate(71.0 24.9) rotate(336.0)" d="M0 -4 L0 4 M-2.6 -4 L2.6 4" stroke="#9db4d8" stroke-width="1" stroke-linecap="round" fill="none" opacity=".85"/>
+<path transform="translate(89.1 19.0) rotate(348.0)" d="M0 -4 L0 4 M-2.6 0 L0 4 M-2.6 0 L0 -4" stroke="#9db4d8" stroke-width="1" stroke-linecap="round" fill="none" opacity=".85"/>
+<circle cx="108.0" cy="108.0" r="82.5" fill="none" stroke="#1d1309" stroke-width="8"/>
+<circle cx="108.0" cy="108.0" r="82.5" fill="none" stroke="url(#bzh)" stroke-width="5"/>
+</g>
+<path d="M108.0 2.0 L114.0 12.0 L108.0 22.0 L102.0 12.0 Z" fill="url(#bz)" stroke="#1d1309" stroke-width="1.2"/>
+<path d="M108.0 6.5 L111.3 12.0 L108.0 17.5 L104.7 12.0 Z" fill="#cfd6de"/>
+<path d="M204.0 99.0 L210.0 108.0 L204.0 117.0 L198.0 108.0 Z" fill="url(#bz)" stroke="#1d1309" stroke-width="1.2"/>
+<path d="M204.0 103.0 L207.3 108.0 L204.0 113.0 L200.7 108.0 Z" fill="#c9a060"/>
+<path d="M108.0 195.0 L114.0 204.0 L108.0 213.0 L102.0 204.0 Z" fill="url(#bz)" stroke="#1d1309" stroke-width="1.2"/>
+<path d="M108.0 199.1 L111.3 204.0 L108.0 208.9 L104.7 204.0 Z" fill="#c9a060"/>
+<path d="M12.0 99.0 L18.0 108.0 L12.0 117.0 L6.0 108.0 Z" fill="url(#bz)" stroke="#1d1309" stroke-width="1.2"/>
+<path d="M12.0 103.0 L15.3 108.0 L12.0 113.0 L8.7 108.0 Z" fill="#c9a060"/>
+</svg>

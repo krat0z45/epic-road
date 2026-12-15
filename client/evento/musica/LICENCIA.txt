@@ -1,0 +1,11 @@
+Musica del evento Captura la Bandera (Epic Road)
+
+batalla.mp3   "Battle Theme A" de cynicmusic
+              https://opengameart.org/content/battle-theme-a
+              Licencia: CC0 (dominio publico). Sin obligacion de dar credito.
+
+victoria.wav  "Victory Fanfare Short" (Heavy_ConceptB.wav) de cynicmusic
+              https://opengameart.org/content/victory-fanfare-short
+              Licencia: CC0 (dominio publico). Reducida a mono 22 kHz.
+
+Para cambiarlas, reemplaza estos archivos con el mismo nombre.
