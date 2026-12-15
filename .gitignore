@@ -34,7 +34,6 @@ apk/build.log
 
 # Copias a mano de antes de Git (el historial de Git las sustituye)
 respaldo-movil/
-_actualizador/
 
 # Basura del sistema
 Thumbs.db
