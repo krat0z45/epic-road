@@ -7,7 +7,7 @@ if not exist config.json (
   echo.
   echo [ERROR] Falta server\config.json.
   echo Copia config.example.json como config.json y escribe ahi tu usuario
-  echo y contraseña de SQL Server.
+  echo y contrasena de SQL Server.
   echo.
   pause
   exit /b 1
@@ -18,7 +18,7 @@ if not exist node_modules (
   call npm install
   if errorlevel 1 (
     echo.
-    echo [ERROR] npm install fallo. ¿Esta instalado Node.js? https://nodejs.org
+    echo [ERROR] npm install fallo. Esta instalado Node.js? https://nodejs.org
     pause
     exit /b 1
   )
